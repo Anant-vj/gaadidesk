@@ -55,6 +55,26 @@ class SlotAvailability(BaseModel):
     remaining: int
 
 
+class SlotCheckResult(BaseModel):
+    """Structured result of GET /slot_availability distinguishing 404 reasons."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slots: list[SlotAvailability] = Field(default_factory=list)
+    reason: str | None = None  # e.g. "closed_sunday", "out_of_range", or None
+
+
+class ToolCallStats(BaseModel):
+    """Accurate retry and latency counters accumulated across mock-tools calls."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    attempts: int = 0
+    retries: int = 0
+    http_503_count: int = 0
+    tool_latency_ms: int = 0
+
+
 class CreateTicketPayload(BaseModel):
     """Payload accepted by POST /create_ticket."""
 
@@ -83,15 +103,27 @@ class MockToolsClientProtocol(Protocol):
     """Boundary separating deterministic orchestration from HTTP transport."""
 
     async def lookup_by_phone(
-        self, phone: str, *, budget: DeadlineBudget | None = None
+        self,
+        phone: str,
+        *,
+        budget: DeadlineBudget | None = None,
+        stats: ToolCallStats | None = None,
     ) -> CustomerProfile | None: ...
 
     async def lookup_by_reg_number(
-        self, reg_number: str, *, budget: DeadlineBudget | None = None
+        self,
+        reg_number: str,
+        *,
+        budget: DeadlineBudget | None = None,
+        stats: ToolCallStats | None = None,
     ) -> CustomerProfile | None: ...
 
     async def lookup_by_name(
-        self, name: str, *, budget: DeadlineBudget | None = None
+        self,
+        name: str,
+        *,
+        budget: DeadlineBudget | None = None,
+        stats: ToolCallStats | None = None,
     ) -> CustomerMatchList: ...
 
     async def check_slot_availability(
@@ -100,7 +132,8 @@ class MockToolsClientProtocol(Protocol):
         window: str | None = None,
         *,
         budget: DeadlineBudget | None = None,
-    ) -> list[SlotAvailability]: ...
+        stats: ToolCallStats | None = None,
+    ) -> SlotCheckResult: ...
 
     async def create_ticket(
         self,
@@ -108,4 +141,5 @@ class MockToolsClientProtocol(Protocol):
         *,
         idempotency_key: str,
         budget: DeadlineBudget | None = None,
+        stats: ToolCallStats | None = None,
     ) -> CreateTicketResponse: ...

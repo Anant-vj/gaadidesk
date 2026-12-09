@@ -8,7 +8,10 @@ from app.tools.interface import (
     CustomerVehicle,
     MockToolsClientProtocol,
     SlotAvailability,
+    SlotCheckResult,
+    ToolCallStats,
 )
+from app.tools.mock_tools import MockToolsClient, make_ticket_idempotency_key
 
 __all__ = [
     "CreateTicketPayload",
@@ -16,6 +19,10 @@ __all__ = [
     "CustomerMatchList",
     "CustomerProfile",
     "CustomerVehicle",
+    "MockToolsClient",
     "MockToolsClientProtocol",
     "SlotAvailability",
+    "SlotCheckResult",
+    "ToolCallStats",
+    "make_ticket_idempotency_key",
 ]
