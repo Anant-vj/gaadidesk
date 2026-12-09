@@ -389,3 +389,195 @@ async def test_concurrent_rate_limit_admission_bounds_parallelism() -> None:
         assert max_seen <= 2
     finally:
         await adapter.aclose()
+
+
+async def test_quota_classification_distinguishes_temporary_unknown_long_reset_and_gemini_rpm_vs_rpd() -> None:
+    # 1. >180s reset WITHOUT confirmed daily semantics must NOT permanently disable provider
+    clock_now = 1000.0
+    pacer = ProviderRatePacer(
+        provider="openrouter",
+        clock=lambda: clock_now,
+        sleep_fn=lambda _s: asyncio.sleep(0),
+    )
+    kind = pacer.observe_rate_limit_headers(
+        {"x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "240s"},
+        status_code=429,
+        body_text="temporary upstream cooldown",
+    )
+    assert kind == "unknown_restriction"
+    assert pacer.is_daily_exhausted() is False
+    # Current request exceeding deadline raises RateLimitError cleanly (no daily exhaustion lock)
+    with pytest.raises(RateLimitError):
+        await pacer.acquire(
+            estimated_tokens=300,
+            budget=DeadlineBudget.start_for_thread(total_budget_s=112.0, clock=lambda: clock_now),
+        )
+    # Once reset window passes, subsequent thread resumes seamlessly!
+    clock_now += 245.0
+    await pacer.acquire(
+        estimated_tokens=300,
+        budget=DeadlineBudget.start_for_thread(total_budget_s=112.0, clock=lambda: clock_now),
+    )
+    pacer.release()
+
+    # 2. Gemini 429 RPM QuotaFailure ('You exceeded your current quota' + GenerateRequestsPerMinute...)
+    # must extract RetryInfo delay and remain temporary (NOT DailyQuotaExhaustedError!)
+    gemini_rpm_429 = json.dumps(
+        {
+            "error": {
+                "code": 429,
+                "message": "You exceeded your current quota, please check your plan and billing details.",
+                "status": "RESOURCE_EXHAUSTED",
+                "details": [
+                    {
+                        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                        "violations": [
+                            {
+                                "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+                                "quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+                                "quotaValue": "15",
+                            }
+                        ],
+                    },
+                    {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "2s"},
+                ],
+            }
+        }
+    )
+    calls = 0
+    g_clock = 500.0
+    g_sleeps: list[float] = []
+
+    async def g_sleep(sec: float) -> None:
+        nonlocal g_clock
+        g_sleeps.append(sec)
+        g_clock += sec
+
+    def gemini_handler(_req: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(429, text=gemini_rpm_429)
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [{"content": {"parts": [{"text": json.dumps(_valid_llm_payload())}]}}],
+                "usageMetadata": {"promptTokenCount": 500, "candidatesTokenCount": 100},
+            },
+        )
+
+    cfg = Settings(_env_file=None, LLM_PROVIDER="gemini", LLM_MODEL="gemini-2.5-flash-lite", LLM_API_KEY="AIza_fake")
+    g_pacer = ProviderRatePacer(provider="gemini", clock=lambda: g_clock, sleep_fn=g_sleep)
+    g_adapter = UnifiedLLMAdapter(cfg, pacer=g_pacer, transport=httpx.MockTransport(gemini_handler))
+    g_ledger = LLMCallLedger()
+    try:
+        resp, made, retries = await g_adapter.generate_structured_with_telemetry(
+            _sample_request(),
+            budget=DeadlineBudget.start_for_thread(total_budget_s=112.0, clock=lambda: g_clock),
+            ledger=g_ledger,
+        )
+        assert made == 2 and retries == 1
+        assert g_pacer.is_daily_exhausted() is False
+        assert g_sleeps and g_sleeps[0] >= 2.0
+        assert resp.parsed_json["intent"] == "service_booking"
+    finally:
+        await g_adapter.aclose()
+
+    # 3. Gemini 429 RPD QuotaFailure (GenerateRequestsPerDayPerProjectPerModel-FreeTier) IS daily_confirmed
+    gemini_rpd_429 = gemini_rpm_429.replace("GenerateRequestsPerMinute", "GenerateRequestsPerDay")
+    g_pacer2 = ProviderRatePacer(provider="gemini")
+    g_adapter2 = UnifiedLLMAdapter(
+        cfg,
+        pacer=g_pacer2,
+        transport=httpx.MockTransport(lambda _r: httpx.Response(429, text=gemini_rpd_429)),
+    )
+    g_ledger2 = LLMCallLedger()
+    try:
+        with pytest.raises(DailyQuotaExhaustedError):
+            await g_adapter2.generate_structured_with_telemetry(
+                _sample_request(), budget=DeadlineBudget.start_for_thread(), ledger=g_ledger2
+            )
+        assert g_ledger2.daily_quota_exhausted is True
+        assert g_ledger2.restriction_kind == "daily_confirmed"
+    finally:
+        await g_adapter2.aclose()
+
+
+async def test_pacer_continuous_leaky_bucket_avoids_redundant_60s_cliff() -> None:
+    clock_now = 1000.0
+    sleeps: list[float] = []
+
+    async def v_sleep(sec: float) -> None:
+        nonlocal clock_now
+        sleeps.append(sec)
+        clock_now += sec
+
+    pacer = ProviderRatePacer(
+        provider="groq",
+        rpm_limit=30,
+        tpm_limit=8000,
+        clock=lambda: clock_now,
+        sleep_fn=v_sleep,
+    )
+    # Simulate server reporting 1000 remaining tokens out of 8000 TPM (refill 133.33 tok/s)
+    pacer.observe_rate_limit_headers(
+        {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-remaining-tokens": "1000",
+            "x-ratelimit-reset-tokens": "52.5s",
+        }
+    )
+    budget = DeadlineBudget.start_for_thread(total_budget_s=112.0, clock=lambda: clock_now)
+    # Requesting 3000 tokens needs 2000 refill -> ~15s + 0.75s buffer (much less than 52.5s!)
+    await pacer.acquire(estimated_tokens=3000, budget=budget)
+    pacer.release()
+    assert len(sleeps) == 1
+    assert 15.0 <= sleeps[0] <= 17.0
+
+    # Short Groq leaky-bucket TPD message ("Please try again in 15s") must recover instead of permanently disabling
+    payload_tpd_short = json.dumps(
+        {
+            "error": {
+                "message": "Rate limit reached for tokens per day (TPD): Limit 200000, Used 199500. Please try again in 15s."
+            }
+        }
+    )
+    retry_s, scope = parse_reset_duration_s("15s"), None
+    from app.llm.pacer import inspect_quota_payload
+
+    retry_s, scope = inspect_quota_payload(payload_tpd_short, status_code=429)
+    assert retry_s == pytest.approx(15.0)
+    assert scope == "temporary"
+
+
+async def test_pacer_reconciles_overestimated_tokens_and_guards_stalled_clock() -> None:
+    clock_now = 200.0
+    pacer = ProviderRatePacer(
+        provider="groq",
+        rpm_limit=10,
+        tpm_limit=7500,
+        clock=lambda: clock_now,
+        sleep_fn=lambda _s: asyncio.sleep(0),
+    )
+    budget = DeadlineBudget.start_for_thread(total_budget_s=112.0, clock=lambda: clock_now)
+
+    # Reserve 4200, then reconcile actual to 620 -> next 4200 call fits cleanly under 7500!
+    await pacer.acquire(estimated_tokens=4200, budget=budget)
+    pacer.record_usage(actual_tokens=620, reserved_estimate=4200)
+    pacer.release()
+
+    await pacer.acquire(estimated_tokens=4200, budget=budget)
+    pacer.record_usage(actual_tokens=620, reserved_estimate=4200)
+    pacer.release()
+
+    # Non-advancing sleep must fail fast rather than spin indefinitely
+    pacer_stalled = ProviderRatePacer(
+        provider="groq",
+        rpm_limit=1,
+        clock=lambda: clock_now,
+        sleep_fn=lambda _s: asyncio.sleep(0),
+    )
+    await pacer_stalled.acquire(estimated_tokens=500, budget=budget)
+    pacer_stalled.release()
+    with pytest.raises(RateLimitError, match="clock did not advance"):
+        await pacer_stalled.acquire(estimated_tokens=500, budget=budget)

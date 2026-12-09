@@ -323,3 +323,86 @@ async def test_llm_disambiguates_hindi_model_among_owned_vehicles_and_falls_back
     assert res_fb.ticket.vehicle.reg_number == "KA51DA3685"
     assert res_fb.ticket.booking.ticket_id is not None
     assert "deterministic-fallback" in res_fb.advisor_meta.telemetry.model
+
+
+async def test_pickup_drop_with_fault_and_slot_authorizes_booking_while_return_drop_does_not() -> None:
+    cust = CustomerProfile(
+        customer_id="C0073",
+        name="Karthik",
+        phones=["+919294561846"],
+        vehicles=[CustomerVehicle(reg_number="KA19YU5060", model="Tata Nexon")],
+    )
+    tools = _SpyTools(customer=cust)
+    # 1. Pickup for battery fault with date+window even if LLM set wants_workshop_slot=False
+    pickup_fault = _base_llm_dict(
+        intent="pickup_drop",
+        issue_category="battery",
+        requested_date="2027-01-18",
+        requested_window="evening",
+        wants_workshop_slot=False,
+    )
+    engine = ServiceDeskEngine(
+        Settings(_env_file=None, WORKSPACE_ENABLED=False),
+        tools,
+        llm=_ScriptedLLM([pickup_fault]),
+    )
+    res_pickup = await engine.process_thread(
+        ThreadInput.model_validate(
+            {
+                "thread_id": "HYB_PICKUP_FAULT",
+                "dealership": "Sharma Motors Service, Bengaluru",
+                "now": "2027-01-16T12:30:00+05:30",
+                "messages": [
+                    {
+                        "id": "m1",
+                        "channel": "whatsapp",
+                        "sender": "customer",
+                        "phone": "+919294561846",
+                        "ts": "2027-01-16T12:25:00+05:30",
+                        "type": "text",
+                        "text": "OK Monday evening pickup then, battery drains overnight.",
+                    }
+                ],
+            }
+        )
+    )
+    assert res_pickup.ticket.intent == "pickup_drop"
+    assert res_pickup.ticket.booking.status == "booked"
+
+    # 2. Pure return drop of already serviced car (issue_category='none', wants_workshop_slot=False)
+    tools_drop = _SpyTools(customer=cust)
+    return_drop = _base_llm_dict(
+        intent="pickup_drop",
+        issue_category="none",
+        requested_date="2027-01-18",
+        requested_window="evening",
+        wants_workshop_slot=False,
+    )
+    engine_drop = ServiceDeskEngine(
+        Settings(_env_file=None, WORKSPACE_ENABLED=False),
+        tools_drop,
+        llm=_ScriptedLLM([return_drop]),
+    )
+    res_drop = await engine_drop.process_thread(
+        ThreadInput.model_validate(
+            {
+                "thread_id": "HYB_RETURN_DROP",
+                "dealership": "Sharma Motors Service, Bengaluru",
+                "now": "2027-01-16T12:30:00+05:30",
+                "messages": [
+                    {
+                        "id": "m1",
+                        "channel": "whatsapp",
+                        "sender": "customer",
+                        "phone": "+919294561846",
+                        "ts": "2027-01-16T12:25:00+05:30",
+                        "type": "text",
+                        "text": "Please drop the serviced car at my home Monday evening.",
+                    }
+                ],
+            }
+        )
+    )
+    assert res_drop.ticket.intent == "pickup_drop"
+    assert res_drop.ticket.booking.status == "not_needed"
+    assert tools_drop.slot_queries == []

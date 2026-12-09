@@ -43,6 +43,19 @@ def test_settings_allows_offline_unkeyed_startup_and_validates_url() -> None:
         Settings(_env_file=None, MOCK_TOOLS_URL="ftp://invalid-scheme")
 
 
+def test_settings_defaults_to_verified_grading_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.delenv("LLM_STRONG_MODEL", raising=False)
+    monkeypatch.delenv("ENABLE_SECONDARY_VERIFICATION", raising=False)
+
+    cfg = Settings(_env_file=None)
+    assert cfg.llm_provider == "gemini"
+    assert cfg.llm_model == "gemini-3.5-flash-lite"
+    assert cfg.effective_strong_model == "gemini-3.5-flash-lite"
+    assert cfg.enable_secondary_verification is True
+
+
 def test_database_url_redaction() -> None:
     raw = "postgresql+psycopg://trackaroo:superSecretPass99@ep-cool.neon.tech:5432/neondb?sslmode=require"
     redacted = redact_database_url(raw)
