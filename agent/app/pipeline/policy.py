@@ -73,10 +73,7 @@ def compute_urgency(
         m.normalized_text for m in preprocessed.messages if m.original.sender == "customer"
     ).lower()
 
-    if any(w in customer_text for w in ("stuck", "breakdown", "stranded", "today", "aaj", "tomorrow", "kal")) and not (
-        "koi jaldi nahi" in customer_text or "no rush" in customer_text
-    ):
-        return "high"
+    is_llm = candidate.extraction_source.startswith("llm:")
 
     if candidate.requested_slot is not None:
         try:
@@ -98,9 +95,21 @@ def compute_urgency(
         except ValueError:
             pass
 
-    if candidate.urgency_hint in ("low", "medium", "high") and candidate.extraction_source.startswith("llm:"):
-        return candidate.urgency_hint  # type: ignore[return-value]
+    if is_llm:
+        # Preserve semantic LLM urgency instead of letting casual "kal"/"today" in wrong-number
+        # or negated sentences force high urgency; still guard active vehicle breakdowns.
+        if (
+            candidate.intent != "other"
+            and any(w in customer_text for w in ("stuck", "breakdown", "stranded"))
+        ):
+            return "high"
+        if candidate.urgency_hint in ("low", "medium", "high"):
+            return candidate.urgency_hint  # type: ignore[return-value]
 
+    if any(w in customer_text for w in ("stuck", "breakdown", "stranded", "today", "aaj", "tomorrow", "kal")) and not (
+        "koi jaldi nahi" in customer_text or "no rush" in customer_text
+    ):
+        return "high"
     if any(w in customer_text for w in ("this week", "is hafte", "weekend")):
         return "medium"
     if any(w in customer_text for w in ("no rush", "koi jaldi nahi", "next month")):

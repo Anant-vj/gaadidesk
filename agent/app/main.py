@@ -42,7 +42,7 @@ def create_app(
 
     application = FastAPI(
         title="Trackaroo Dealership Service Desk Agent",
-        version="0.2.0-m2",
+        version="0.3.0-m3",
         lifespan=lifespan,
     )
 
@@ -62,7 +62,7 @@ def create_app(
         return {
             "status": "ok",
             "service": "trackaroo-service-desk-agent",
-            "milestone": "m2-deterministic-engine",
+            "milestone": "m3-hybrid-llm",
             "engine_ready": True,
         }
 

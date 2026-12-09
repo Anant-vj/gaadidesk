@@ -38,6 +38,7 @@ class LLMCallLedger(BaseModel):
     provider_errors: int = 0
     rate_limit_hits: int = 0
     daily_quota_exhausted: bool = False
+    restriction_kind: str | None = None
 
     def record_success(self, resp: "LLMResponse") -> None:
         """Record tokens reported by a successful provider response."""

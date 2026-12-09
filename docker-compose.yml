@@ -22,7 +22,7 @@ services:
     environment:
       - MOCK_TOOLS_URL=${MOCK_TOOLS_URL:-http://mock-tools:8081}
       - LLM_PROVIDER=${LLM_PROVIDER:-gemini}
-      - LLM_MODEL=${LLM_MODEL:-gemini-2.5-flash-lite}
+      - LLM_MODEL=${LLM_MODEL:-gemini-3.5-flash-lite}
       - LLM_API_KEY=${LLM_API_KEY:-}
       - LLM_STRONG_MODEL=${LLM_STRONG_MODEL:-}
       - WORKSPACE_ENABLED=${WORKSPACE_ENABLED:-false}

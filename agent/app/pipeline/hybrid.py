@@ -130,13 +130,19 @@ def merge_hybrid_candidate(
 
     # 2. Validate requested slot date strictly against ISO format & booking eligibility
     valid_date = _valid_iso_date(llm_out.requested_date)
+    wants_workshop_slot = llm_out.wants_workshop_slot or (
+        llm_out.intent == "pickup_drop"
+        and valid_date is not None
+        and llm_out.requested_window is not None
+        and llm_out.issue_category != "none"
+    )
     req_slot: RequestedSlot | None = None
     slot_clarification_needed = llm_out.slot_clarification_needed
     if (
         valid_date is not None
         and llm_out.requested_window is not None
         and llm_out.intent in ("service_booking", "reschedule", "pickup_drop")
-        and llm_out.wants_workshop_slot
+        and wants_workshop_slot
     ):
         req_slot = RequestedSlot(date=valid_date, window=llm_out.requested_window)
     elif llm_out.requested_date and valid_date is None:
@@ -187,7 +193,7 @@ def merge_hybrid_candidate(
         requested_slot=req_slot,
         slot_clarification_needed=slot_clarification_needed,
         superseded_slots=superseded,
-        wants_workshop_slot=llm_out.wants_workshop_slot,
+        wants_workshop_slot=wants_workshop_slot,
         sales_is_lead=sales_is_lead,
         sales_interest=sales_interest,
         sales_quote_candidates=verified_quotes,

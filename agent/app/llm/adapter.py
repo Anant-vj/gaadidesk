@@ -23,35 +23,19 @@ from app.exceptions import (
     UnsupportedStructuredOutputError,
 )
 from app.llm.interface import LLMCallLedger, LLMRequest, LLMResponse, LLMUsage
-from app.llm.pacer import ProviderRatePacer, parse_reset_duration_s
+from app.llm.pacer import ProviderRatePacer, inspect_quota_payload, parse_reset_duration_s
 from app.llm.schema import LLMSemanticExtraction
-
-DAILY_QUOTA_TEXT_MARKERS = (
-    "per day",
-    "daily limit",
-    "requests per day",
-    "tokens per day",
-    "rpd",
-    "tpd",
-    "exceeded your current quota",
-    "quota exceeded for quota metric",
-)
 
 
 def _estimate_prompt_tokens(request: LLMRequest) -> int:
-    # Rough pre-flight token estimate for TPM admission (accounting for Indic disparity ~2.5 chars/tok)
-    char_len = len(request.system_prompt) + len(request.user_prompt) + 300
-    return max(200, char_len // 3)
+    # Balanced pre-flight estimate covering prompt + typical structured completion
+    char_len = len(request.system_prompt) + len(request.user_prompt)
+    return max(500, (char_len // 3) + 450)
 
 
 def _looks_like_daily_quota_error(status_code: int, body_text: str) -> bool:
-    low = body_text.lower()
-    if any(marker in low for marker in DAILY_QUOTA_TEXT_MARKERS):
-        return True
-    # Gemini sometimes returns 429 with ResourceExhausted on daily quota
-    if status_code == 429 and "generativelanguage.googleapis.com/generate_content_free_tier_requests" in low:
-        return True
-    return False
+    _, scope = inspect_quota_payload(body_text, status_code=status_code)
+    return scope == "daily_confirmed"
 
 
 def _looks_like_schema_unsupported(status_code: int, body_text: str) -> bool:
@@ -81,7 +65,7 @@ class UnifiedLLMAdapter:
         transport: httpx.AsyncBaseTransport | None = None,
         connect_timeout_s: float = 5.0,
         read_timeout_s: float = 25.0,
-        max_retries: int = 2,
+        max_retries: int = 3,
         rng: random.Random | None = None,
         logger: logging.Logger | None = None,
     ) -> None:
@@ -139,9 +123,9 @@ class UnifiedLLMAdapter:
                 "responseJsonSchema": request.json_schema,
             }
             # Bound reasoning tokens cleanly across Gemini 2.5 vs 3.x models
-            if "2.5" in model_name:
+            if "2.5" in model_name and "flash" in model_name:
                 gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
-            elif "3." in model_name:
+            elif model_name.startswith("gemini-3"):
                 gen_cfg["thinkingConfig"] = {"thinkingLevel": "low"}
             body = {
                 "systemInstruction": {"parts": [{"text": request.system_prompt}]},
@@ -173,9 +157,15 @@ class UnifiedLLMAdapter:
                     },
                 },
             }
-            if "gpt-oss" in model_name or "qwen" in model_name:
+            if "gpt-oss" in model_name:
                 body["reasoning_effort"] = "medium" if request.model_override else "low"
                 body["reasoning_format"] = "parsed"
+            elif "qwen" in model_name:
+                # Default Pass 1 to none and cap max_tokens under Groq 1,000 OTPM pre-check ceiling
+                body["reasoning_effort"] = "low" if request.model_override else "none"
+                body["max_tokens"] = min(request.max_output_tokens, 800 if request.model_override else 650)
+                if request.model_override:
+                    body["reasoning_format"] = "parsed"
             return url, headers, body
 
         if provider == "openrouter":
@@ -394,23 +384,42 @@ class UnifiedLLMAdapter:
 
             if resp.status_code == 429:
                 active_ledger.rate_limit_hits += 1
-                self._pacer.observe_rate_limit_headers(resp_headers, retry_after_s=retry_after_s)
-                if _looks_like_daily_quota_error(resp.status_code, resp.text) or self._pacer.is_daily_exhausted():
-                    self._pacer.mark_daily_exhausted()
+                restriction = self._pacer.observe_rate_limit_headers(
+                    resp_headers,
+                    retry_after_s=retry_after_s,
+                    status_code=resp.status_code,
+                    body_text=resp.text,
+                )
+                active_ledger.restriction_kind = restriction
+                payload_retry_s, payload_scope = inspect_quota_payload(
+                    resp.text, status_code=resp.status_code
+                )
+                effective_retry_s = retry_after_s if retry_after_s is not None else payload_retry_s
+                if payload_scope == "daily_confirmed" or self._pacer.is_daily_exhausted():
+                    self._pacer.mark_daily_exhausted(reset_in_s=effective_retry_s)
                     active_ledger.daily_quota_exhausted = True
+                    active_ledger.restriction_kind = "daily_confirmed"
+                    err_snippet = ""
+                    try:
+                        err_snippet = str(((resp.json() or {}).get("error") or {}).get("message") or "")[:160]
+                    except ValueError:
+                        err_snippet = ""
+                    suffix = f": {err_snippet}" if err_snippet else ""
                     raise DailyQuotaExhaustedError(
-                        f"{self._settings.llm_provider} daily quota exhausted (HTTP 429)"
+                        f"{self._settings.llm_provider} daily quota exhausted (HTTP 429){suffix}"
                     )
-                if retry_after_s is not None and retry_after_s > 0:
-                    # Wait at least the server-requested Retry-After so pacer's cooldown is satisfied in one sleep
-                    wait_s = retry_after_s * (1.0 + 0.15 * self._rng.random())
+                if effective_retry_s is not None and effective_retry_s > 0:
+                    # Wait at least the server-requested delay so pacer cooldown clears in one sleep
+                    wait_s = effective_retry_s * (1.0 + 0.15 * self._rng.random())
                 else:
                     wait_s = min(4.0, 0.8 * (2**attempt)) * (0.85 + 0.3 * self._rng.random())
                 last_exc = RateLimitError(
                     f"{self._settings.llm_provider} throttled (HTTP 429)",
-                    retry_after_s=retry_after_s,
+                    retry_after_s=effective_retry_s,
                 )
                 if attempt >= self._max_retries:
+                    break
+                if resp_headers.get("x-should-retry", "").strip().lower() == "false":
                     break
                 if not budget.can_admit_retry(
                     wait_s + 3.0, mandatory=mandatory, operation_name=operation_name
@@ -436,12 +445,33 @@ class UnifiedLLMAdapter:
 
             if resp.status_code != 200:
                 active_ledger.provider_errors += 1
+                err_code = ""
+                err_msg = ""
+                try:
+                    err_obj = (resp.json() or {}).get("error") or {}
+                    if isinstance(err_obj, dict):
+                        err_code = str(err_obj.get("code") or err_obj.get("status") or "")[:40]
+                        err_msg = str(err_obj.get("message") or "")[:140]
+                except ValueError:
+                    pass
+                # Groq strict json_schema validation misses (json_validate_failed) are retryable once
+                if resp.status_code == 400 and err_code == "json_validate_failed":
+                    active_ledger.record_missing_usage_failure()
+                    last_exc = InvalidStructuredOutputError(
+                        f"{self._settings.llm_provider} HTTP 400 json_validate_failed: {err_msg}"
+                    )
+                    if attempt < self._max_retries and budget.can_admit_retry(
+                        3.0, mandatory=mandatory, operation_name=operation_name
+                    ):
+                        continue
+                    break
                 if _looks_like_schema_unsupported(resp.status_code, resp.text):
                     raise UnsupportedStructuredOutputError(
                         f"{self._settings.llm_provider}/{model_name} rejected strict JSON schema (HTTP {resp.status_code})"
                     )
+                detail = f" ({err_code}: {err_msg})" if (err_code or err_msg) else ""
                 raise LLMProviderError(
-                    f"{self._settings.llm_provider} returned HTTP {resp.status_code}"
+                    f"{self._settings.llm_provider} returned HTTP {resp.status_code}{detail}"
                 )
 
             self._pacer.observe_rate_limit_headers(resp_headers)
@@ -455,6 +485,8 @@ class UnifiedLLMAdapter:
                 last_exc = InvalidStructuredOutputError(str(exc))
                 if attempt >= self._max_retries:
                     break
+                if resp_headers.get("x-should-retry", "").strip().lower() == "false":
+                    break
                 if not budget.can_admit_retry(
                     3.0, mandatory=mandatory, operation_name=operation_name
                 ):
@@ -463,7 +495,8 @@ class UnifiedLLMAdapter:
 
             active_ledger.record_success(parsed)
             self._pacer.record_usage(
-                actual_tokens=parsed.usage.prompt_tokens + parsed.usage.completion_tokens
+                actual_tokens=parsed.usage.prompt_tokens + parsed.usage.completion_tokens,
+                reserved_estimate=est_tokens,
             )
             return parsed, calls_made, retries
 

@@ -40,12 +40,15 @@ class Settings(BaseSettings):
 
     # Official evaluation environment contract
     llm_provider: AllowedProvider = Field(default="gemini", alias="LLM_PROVIDER")
-    llm_model: str = Field(default="gemini-2.5-flash-lite", alias="LLM_MODEL")
+    llm_model: str = Field(default="gemini-3.5-flash-lite", alias="LLM_MODEL")
     llm_api_key: SecretStr = Field(default=SecretStr(""), alias="LLM_API_KEY")
     mock_tools_url: str = Field(default="http://mock-tools:8081", alias="MOCK_TOOLS_URL")
 
     # Optional same-provider verification model (defaults to llm_model when unset)
     llm_strong_model: str = Field(default="", alias="LLM_STRONG_MODEL")
+    enable_secondary_verification: bool = Field(
+        default=True, alias="ENABLE_SECONDARY_VERIFICATION"
+    )
     ollama_host: str = Field(default="http://localhost:11434", alias="OLLAMA_HOST")
 
     # Initial deadline parameters (tunable, not assumed optimal)

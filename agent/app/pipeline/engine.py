@@ -89,7 +89,7 @@ class ServiceDeskEngine:
             json_schema=_SEMANTIC_JSON_SCHEMA,
             schema_name="service_desk_semantic_extraction",
             temperature=0.0,
-            max_output_tokens=1100,
+            max_output_tokens=1500,
         )
 
         try:
@@ -124,10 +124,20 @@ class ServiceDeskEngine:
             llm_out, det_ref, preprocessed, injection, identity
         )
         if (
-            plan.should_verify
+            self._settings.enable_secondary_verification
+            and plan.should_verify
             and budget.can_run_optional_inference(min_required_s=8.0)
             and not (pacer is not None and pacer.is_daily_exhausted())
         ):
+            self._logger.info(
+                "Running selective Pass 2 verification",
+                extra={
+                    "extra_data": {
+                        "thread_id": preprocessed.thread_id,
+                        "triggers": plan.triggers,
+                    }
+                },
+            )
             _, verify_usr_prompt = build_semantic_prompts(
                 preprocessed,
                 injection,
@@ -144,7 +154,7 @@ class ServiceDeskEngine:
                     verify_model if verify_model != self._settings.llm_model else None
                 ),
                 temperature=0.0,
-                max_output_tokens=1100,
+                max_output_tokens=1500,
             )
             try:
                 if hasattr(self._llm, "generate_structured_with_telemetry"):
