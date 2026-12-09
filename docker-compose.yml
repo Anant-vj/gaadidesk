@@ -8,16 +8,29 @@ services:
       MIN_DELAY_MS: "1000"
       MAX_DELAY_MS: "3000"
       # SEED: "42"   # reproducible failures
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
 
-  # Example: add your own agent service. Must expose POST /process on port 8000.
-  # agent:
-  #   build: ./agent
-  #   ports:
-  #     - "8000:8000"
-  #   environment:
-  #     - MOCK_TOOLS_URL=http://mock-tools:8081
-  #     - LLM_PROVIDER=${LLM_PROVIDER}
-  #     - LLM_MODEL=${LLM_MODEL}
-  #     - LLM_API_KEY=${LLM_API_KEY}
-  #   depends_on:
-  #     - mock-tools
+  agent:
+    build: ./agent
+    ports:
+      - "8000:8000"
+    environment:
+      - MOCK_TOOLS_URL=${MOCK_TOOLS_URL:-http://mock-tools:8081}
+      - LLM_PROVIDER=${LLM_PROVIDER:-gemini}
+      - LLM_MODEL=${LLM_MODEL:-gemini-2.5-flash-lite}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_STRONG_MODEL=${LLM_STRONG_MODEL:-}
+      - WORKSPACE_ENABLED=${WORKSPACE_ENABLED:-false}
+      - DATABASE_URL=${DATABASE_URL:-}
+      - PROCESS_DEADLINE_S=${PROCESS_DEADLINE_S:-112.0}
+      - SERIALIZATION_MARGIN_S=${SERIALIZATION_MARGIN_S:-1.5}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - DEMO_MODE=${DEMO_MODE:-false}
+    depends_on:
+      mock-tools:
+        condition: service_healthy
