@@ -18,13 +18,12 @@
   - Build `policy.py` & `evidence.py` (escalation floors, booking gate, sales tact gate, verbatim evidence verifier, deterministic fallback).
 - **Exit Gate**: All deterministic unit, integration (`X-Test-Force-Fail`, `409`, `404`), and security (`15` ADR-003 scenarios) `pytest` suites pass offline with zero LLM dependency.
 
-## Milestone 3: Provider Adapter, Rate-Limit Engine & Live Model Benchmarking
+## Milestone 3: Provider Adapter, Rate-Limit Engine & Live Model Benchmarking *(Complete — Candidate Frozen at M3B Gate)*
 - **Actions**:
-  - Build `llm/adapter.py` (`gemini`, `groq`, `openrouter`, `ollama`) + `llm/pacer.py` (RPM/TPM pacer, `Retry-After`, daily-quota detection, dynamic monotonic deadline manager, honest usage accounting).
-  - Verify live free-tier quotas on configured provider accounts (`GEMINI_API_KEY` / `GROQ_API_KEY`).
-  - Benchmark candidate models strictly on `dev_tune_40` across the 13 dimensions in [model-selection.md](model-selection.md).
-  - Experimentally calibrate selective secondary verification triggers (`LLM_STRONG_MODEL` defaulting to `LLM_MODEL`) and `needs_human` thresholds on `dev_tune_40`; verify sanity slice (`dev_labelled_sanity_20`).
-- **Exit Gate**: Winning single-model grading config locked in `docs/model-selection.md`; provider `429`/quota/timeout `pytest` suite passes; `dev_tune_40` & `dev_labelled_sanity_20` hit high accuracy within `<= 3` calls and `<= 4,000` tokens/thread.
+  - Built `llm/adapter.py` (`gemini`, `groq`, `openrouter`, `ollama`) + `llm/pacer.py` (continuous leaky-bucket + sliding-window RPM/TPM pacer, `Retry-After` / Go-duration / `QuotaFailure` parsing, non-blocking `unknown_restriction` cooldown vs confirmed `daily_confirmed` cutoff, dynamic monotonic deadline manager, honest usage accounting).
+  - Verified live free-tier quotas across Gemini (`3.5-flash-lite`, `3.5-flash`, `3.1-flash-lite-preview`, `3-flash-preview`, retired `2.5-flash*`, unstable `3.8-flash`/`gemma-4`) and Groq (`gpt-oss-120b`, `gpt-oss-20b`, `qwen3.8-27b`).
+  - Benchmarked candidates on `dev_tune_40` and calibrated prompts (`v1`→`v4`), `pickup_drop` slot policy, and `thread.now` urgency handling; verified `docker compose` end-to-end on Python 3.12 (`mock-tools:8081` + `agent:8000` `POST /process`).
+- **Exit Gate (Verified)**: Winning model `gemini / gemini-3.5-flash-lite` (`ENABLE_SECONDARY_VERIFICATION=true`, `LLM_STRONG_MODEL=""`) locked in `docs/model-selection.md` (`intent_f1=1.0000`, `field_accuracy=0.9773`, `booking_accuracy=0.975`, `esc=1.0/1.0`, `lead=1.0/1.0`, `inj=1.0`, `avg_calls=1.725`, `avg_tokens=3192.9`, `p50=14.6s`, `p95=37.2s`, `0` duplicates/missing/schema/forbidden violations); remaining quota budget preserved for Milestone 4.
 
 ## Milestone 4: Blind Holdout Annotation, Frozen Eval & Official `results.json`
 - **Actions**:

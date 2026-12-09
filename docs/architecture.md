@@ -122,3 +122,16 @@ Trackaroo Assignment/
   - `strip_premature_claims()` and `compose_grounded_reply()` remove unverified booking/cancellation/discount/repair-estimate promises and compose register-matched replies directly from authoritative mock-tools outcomes without extra LLM calls.
 - **Conflict Fallback Reserve (`agent/app/deadline.py`)**:
   - Added `DEFAULT_BOOKING_CONFLICT_FALLBACK_RESERVE_S = 10.0` whenever `expect_slot_check=True` so a full slot check (`10.0 s`) + `409 slot_full` rejection + fallback `create_ticket(slot_id=None)` (`34.0 s`) remain protected end to end.
+
+## 6. Milestone 3B Live Calibration & Provider Reality
+
+- **Locked Grading Defaults (`config.py`, `docker-compose.yml`, `.env.example`)**: `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-3.5-flash-lite`, optional `LLM_STRONG_MODEL=""` (defaults intra-provider to `LLM_MODEL`), `ENABLE_SECONDARY_VERIFICATION=true`.
+- **Provider Pacer & Adapter Refinements (`pacer.py`, `adapter.py`)**:
+  - Replaced indiscriminate `>180 s` retry-after daily lockouts with strict `daily_confirmed` detection (requiring provider-documented daily signals such as `PerDay`, `quotaValue == "0"`, Groq `remaining-requests == "0"` on request limits, or daily text with reset `> 180 s`). Unknown long resets apply bounded cooldowns without poisoning subsequent threads permanently.
+  - Added Groq continuous leaky-bucket token refill using `x-ratelimit-remaining-tokens` and `x-ratelimit-limit-tokens / 60.0 + 0.75 s` safety margin to prevent artificial `60 s` sliding-window plateaus, plus `RetryInfo.retryDelay`, `QuotaFailure.violations[*].quotaId`, and Groq `"try again in ..."` parsing (`ms`/`s`/`m`/`h`).
+  - Added Gemini 3 `thinkingConfig: {"thinkingLevel": "low"}` support, Qwen Pass 1 `reasoning_effort="none"` + compact `max_tokens`, and `x-should-retry: false` early stop while raising default transient `max_retries` from `2` to `3` (`4` attempts) for upstream `HTTP 503` bursts.
+- **Hybrid Semantic & Policy Refinements (`prompts.py` v4, `hybrid.py`, `policy.py`, `engine.py`)**:
+  - `prompts.py` (`v4`) clarifies `pickup_drop` repair vs. return delivery, `complaint` vs. `payment_query`, additive trailing sales leads, and neutral urgency calibration.
+  - `hybrid.py` enables workshop slot booking for `pickup_drop` requests carrying a valid date, window, and non-`none` service issue, while leaving pure return-delivery drops without new fault issues unbooked (`not_needed`).
+  - `policy.py` preserves `thread.now`-calendar slot urgency (`delta <= 1 -> high`, `2..6 -> medium`, `>= 7 -> low`) without letting raw `"kal"`/`"today"` substring checks override LLM urgency on non-urgent general messages.
+  - `engine.py` wires `ENABLE_SECONDARY_VERIFICATION` and logs structured verification trigger events (`verification_triggered`).

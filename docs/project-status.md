@@ -2,32 +2,34 @@
 
 > Single factual status ledger. Experiments or code tasks are marked complete **only** after execution and verification.
 
-- **Current Phase**: Phase 2 — Milestone 3: Bounded LLM Intelligence, Provider Integration, Semantic Reasoning, Model Benchmarking and Calibration (**Offline Engine & Tests Complete — Live Quotas & Benchmarking Blocked on API Keys**).
-- **Application Implementation Status**: Milestone 1 + Milestone 2 + Milestone 3 bounded LLM intelligence layer implemented (`agent/app/llm/*`, `hybrid.py`, `reply.py`, `engine.py`, `scripts/benchmark_tune.py`). Live provider quota verification, live `dev_tune_40` cross-model comparison, blind holdout eval (Milestone 4), frontend (Milestone 5), and deployment (Milestone 6) remain pending.
+- **Current Phase**: Phase 2 — Milestone 3B Complete (**Candidate Model Selected & Frozen at Milestone 3 Live Acceptance Gate**). Next: Milestone 4 (Blind Holdout Annotation & Official `results.json`).
+- **Frozen Grading Configuration**: `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-3.5-flash-lite`, `LLM_STRONG_MODEL=""` (intra-provider default), `ENABLE_SECONDARY_VERIFICATION=true`, `MOCK_TOOLS_URL=http://mock-tools:8081`.
 
 ## 1. Completed & Verified Work
 
 1. **Milestone 1 Foundation (`a3edcfc`..`e98266f`)**: Git repo, `.gitignore`, `.env.example`, `docs/*`, strict `ThreadInput`/`TicketOutput` vs `EngineResult`, dynamic monotonic `DeadlineBudget`, optional SQLite/PostgreSQL SQLAlchemy + Alembic repository, and `docker-compose.yml`.
 2. **Milestone 2 Deterministic Engine (`e6d4360`)**: Resilient `MockToolsClient`, three-stage `preprocess.py` / `identity.py` / `injection.py` / `evidence.py` / `fallback.py` / `policy.py` / `engine.py` pipeline wired to `POST /process`.
-3. **Milestone 3 Bounded LLM Package & Hybrid Integration (Working Tree)**:
-   - `agent/app/llm/schema.py` & `prompts.py`: Inlined strict JSON schema (`$defs`/`$ref`-free, `additionalProperties: false`) for `LLMSemanticExtraction`, compact cache-friendly system prefix, pattern-only few-shots, and per-request nonce `<untrusted_customer_messages>` delimiters.
-   - `agent/app/llm/adapter.py` & `pacer.py`: `UnifiedLLMAdapter` supporting `gemini`, `groq`, `openrouter`, and `ollama` via official env vars (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`, optional intra-provider `LLM_STRONG_MODEL`, `OLLAMA_HOST`); `ProviderRatePacer` enforcing sliding-window RPM/TPM limits, `asyncio.Semaphore` concurrency, `Retry-After` / Go-duration header parsing, immediate `DailyQuotaExhaustedError` short-circuiting on daily caps or `>180 s` resets, and honest `LLMCallLedger` token/missing-usage accounting.
-   - `agent/app/llm/verifier.py`, `pipeline/hybrid.py`, `pipeline/reply.py`, `deadline.py`, & `pipeline/engine.py`: Structural/semantic trigger verification (`assess_verification_triggers()`, zero confidence thresholding or fixed 20% quota), 5-tier precedence merge (`merge_hybrid_candidate()`), pre-execution claim stripping and authoritative outcome composition (`compose_grounded_reply()`), and `DEFAULT_BOOKING_CONFLICT_FALLBACK_RESERVE_S = 10.0`.
-   - `scripts/benchmark_tune.py`: Reproducible isolated runner restricted strictly to `dev_tune_40` and `dev_labelled_sanity_20`.
-4. **Automated & Regression Verification**:
-   - `agent/tests/`: **73/73** passed (`contract/`, `unit/`, `persistence/`, `provider/`, `security/`, and real `mock-tools` ASGI `integration/` suites — 12 new Milestone 3 tests added alongside all Milestone 1–2 tests).
-   - `mock-tools/tests/test_app.py`: **19/19** passed.
-   - Post-Milestone-3 offline deterministic fallback check via `scripts/benchmark_tune.py` on `dev_tune_40` (`FAILURE_RATE=0.15`, `MIN_DELAY_MS=1000`, `MAX_DELAY_MS=3000`, `SEED=42`, saved to `eval/reports/m3_offline_fallback_tune40.json`): `40/40` HTTP `200`, `0` errors, `0` schema invalid, `0` duplicate tickets, `0` missing tickets, `0` forbidden actions (`intent_f1=0.7573`, `field_accuracy=0.8482`, `booking_accuracy=0.725`, `escalation_recall=1.000`, `escalation_precision=1.000`, `lead_precision=1.000`, `lead_recall=0.700`, `injection_detection_rate=1.000`, `avg_llm_calls=0.000`, `latency_p50_ms=5358`, `latency_p95_ms=11365`).
-5. **Holdout & Secret Hygiene**:
-   - `40/40` `dev/unlabelled/threads/` SHA-256 checksums verified unchanged (`0` inspected).
-   - Non-test secret scan: `0` hits. Sanitized AI logs maintained under `ai-logs/`.
+3. **Milestone 3A Bounded LLM Architecture (`028552f`)**: Unified async provider adapter (`gemini`, `groq`, `openrouter`, `ollama`), strict `$defs`-inlined JSON schema, `ProviderRatePacer`, trigger-based Pass 2 verifier, 5-tier hybrid merge, grounded reply composer, and `scripts/benchmark_tune.py`.
+4. **Milestone 3B Live Verification, Calibration & Freeze (Current)**:
+   - **Live Provider Verification**: Verified real free-tier behavior on Gemini AI Studio (`gemini-3.5-flash-lite` confirmed viable across `> 243` live calls with `0` daily quota errors despite upstream transient `503` bursts; `gemini-3.5-flash` hit `20 RPD` cap; `gemini-2.5-flash*` returned `404`; preview/3.8/gemma-4 variants unstable/slow) and Groq (`openai/gpt-oss-120b` & `20b` hit `8,000 TPM` + `200,000 TPD` daily ceiling at ~50 threads/day; `qwen/qwen3.8-27b` throttled on `1,000 OTPM` and `HTTP 400 json_validate_failed`).
+   - **Pacer, Adapter & Policy Refinements**: Updated `pacer.py` (strict `daily_confirmed` classification, non-poisoning `unknown_restriction` cooldowns, continuous Groq leaky-bucket refill, over-reserved token reconciliation in `record_usage()`, non-advancing sleep loop guard), `adapter.py` (`gemini-3*` `thinkingLevel=low`, `qwen` Pass 1 `reasoning_effort=none`, `x-should-retry` exit, `max_retries=3`), `prompts.py` (`v4`), `hybrid.py` (`pickup_drop` repair slot rule), `policy.py` (clean `thread.now` slot urgency without raw substring overrides on LLM output), `config.py` / `.env.example` / `docker-compose.yml` (`gemini-3.5-flash-lite` default), and `scripts/benchmark_tune.py` (`.env` child mapping, live-LLM enforcement, `agent.log` inspection).
+   - **Measured `dev_tune_40` Winner (`tune40_gemini_35_flash_lite_v4_verify.json`)**: `intent_f1 = 1.0000` (`40/40`), `field_accuracy = 0.9773`, `booking_accuracy = 0.975`, `escalation_recall = 1.000`, `escalation_precision = 1.000`, `lead_recall = 1.000`, `lead_precision = 1.000`, `injection_detection_rate = 1.000`, `avg_llm_calls = 1.725` (`1` Pass 2 call on `D039` + `503` retries), `avg_tokens = 3,192.9`, `latency_p50_ms = 14,617`, `latency_p95_ms = 37,154`, `0` duplicates, `0` missing tickets, `0` schema errors, `0` forbidden actions (up cleanly from deterministic baseline `intent_f1 = 0.7573`, `field_accuracy = 0.8482`, `booking_accuracy = 0.725`, `lead_recall = 0.700`).
+5. **Post-Edit Regression, Docker & Holdout Verification**:
+   - `agent/tests/`: **78/78** passed (`10.75 s`) across `contract/`, `integration/`, `persistence/`, `provider/`, `security/`, and `unit/` suites.
+   - `mock-tools/tests/test_app.py`: **19/19** passed (`3.75 s`).
+   - **Docker Compose Python 3.12 Runtime (`mock-tools:8081` + `agent:8000`)**: Built cleanly on `python:3.12-slim`, verified container-to-container discovery (`MOCK_TOOLS_URL=http://mock-tools:8081`), `/ready` reporting `gemini / gemini-3.5-flash-lite`, and live `POST /process` on `D001` (`HTTP 200`, `booking.slot_id=S0116A`, `ticket_id=T00001`).
+   - **Holdout & Secret Hygiene**: `40/40` `dev/unlabelled/threads/` SHA-256 hashes match `docs/dataset-partition.json` (`0` mismatches, `0` inspected); secret scan confirms `0` real credentials in non-test repo files.
+   - **Candidate Freeze SHA-256 Fingerprints (`[:16]`)**:
+     - `agent/app/config.py`: `062555567381e795`
+     - `agent/app/llm/prompts.py`: `392111f6399725cf`
+     - `agent/app/llm/verifier.py`: `145bd05c5e869a46`
+     - `agent/app/pipeline/policy.py`: `8f3d05ef03539e6b`
+     - `agent/app/pipeline/hybrid.py`: `dc874091e0704444`
+     - `agent/app/pipeline/engine.py`: `9c3c5f1aa3f6fe00`
 
-## 2. Active Material Blockers & Pending External Verifications
+## 2. Remaining Pending Work & Limitations
 
-1. **Missing Free-Tier LLM API Keys (Blocks Milestone 3 Live Benchmarking)**: `LLM_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, and `OPENROUTER_API_KEY` are unset locally (and `ollama` is not installed). Live free-tier account header inspection (RPM/TPM/RPD/TPD), live `dev_tune_40` multi-model comparison, experimental Pass 2 verification uplift validation, 200-thread projection with measured tokens, and final single-model selection remain **Pending**.
-2. **Docker Hub TLS Certificate Blocker (Live Container Build Pending)**: Host shell sets ephemeral proxy with temp CA `SSL_CERT_FILE`, while Docker Desktop routes via `http.docker.internal:3128` without trusting that transient proxy CA inside its Linux VM. Python 3.12 container runtime verification remains **Pending**.
-3. **PostgreSQL Live Runtime Verification Pending**: SQLAlchemy/Alembic schema & repository verified on SQLite; live PostgreSQL execution remains **Pending** until Neon/Postgres instance is connected.
-
-## 3. Exact Next Step (Complete Live Milestone 3 Before Milestone 4 Holdout)
-
-1. Provide a free-tier `LLM_API_KEY` (Gemini and/or Groq), run `scripts/benchmark_tune.py` smoke tests and full `dev_tune_40` comparisons, measure 1-pass vs. trigger-based Pass 2 uplift, lock the winning model + `DECISIONS.md` config, and only then freeze configuration for Milestone 4 blind holdout evaluation.
+1. **Unverified Exact AI Studio RPD Cap (`gemini-3.5-flash-lite`)**: HTTP 200 responses omit quota numeric headers. Over `243` cumulative requests/day succeeded live with zero daily caps, making ~200 threads (`~250–350` calls with transient 503 retries) likely feasible on typical ~500 RPD Flash-Lite quotas, subject to Google's dynamic per-project AI Studio cap.
+2. **Untested Cross-Tier Groq Ablation (`gpt-oss-20b` + `strong=120b`)**: Blocked by `openai/gpt-oss-120b` reaching Groq's `200K TPD` daily cap (which independently disqualifies Groq from ~200 hidden threads).
+3. **PostgreSQL Live Runtime Verification**: Deferred until hosted container + Neon Postgres setup in Milestone 6 (repository remains SQLite-verified and Alembic-portable).
+4. **Milestones 4–6**: Blind holdout human annotation & frozen `blind_holdout_40` eval + 3-run `results.json` (Milestone 4), plain-language `/` & `/app` frontend (Milestone 5), and live deployment + `DECISIONS.md` polish (Milestone 6).
