@@ -35,7 +35,13 @@ def clean_user_input(raw: str) -> str:
     return sanitize_text(body.strip())
 
 
-def export_transcript(src: Path, dest: Path, *, max_step: int | None = None) -> int:
+def export_transcript(
+    src: Path,
+    dest: Path,
+    *,
+    min_step: int | None = None,
+    max_step: int | None = None,
+) -> int:
     """Convert raw Antigravity transcript.jsonl into a clean sanitized Markdown log."""
     lines_out: list[str] = [
         "# Antigravity AI Engineering Log — Trackaroo Service Desk Agent",
@@ -50,6 +56,8 @@ def export_transcript(src: Path, dest: Path, *, max_step: int | None = None) -> 
             continue
         entry = json.loads(raw_line)
         step = entry.get("step_index")
+        if min_step is not None and isinstance(step, int) and step < min_step:
+            continue
         if max_step is not None and isinstance(step, int) and step > max_step:
             continue
         etype = entry.get("type", "")
@@ -91,9 +99,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--src", required=True, type=Path)
     parser.add_argument("--dest", required=True, type=Path)
+    parser.add_argument("--min-step", type=int, default=None)
     parser.add_argument("--max-step", type=int, default=None)
     args = parser.parse_args()
-    count = export_transcript(args.src, args.dest, max_step=args.max_step)
+    count = export_transcript(
+        args.src, args.dest, min_step=args.min_step, max_step=args.max_step
+    )
     print(f"Exported {count} sanitized entries to {args.dest}")
 
 

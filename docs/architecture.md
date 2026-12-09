@@ -21,19 +21,23 @@ Trackaroo Assignment/
 │   │   │   ├── preprocess.py      # 3-representation builder, calendar generator, plate/phone extractor, sanitizer
 │   │   │   ├── identity.py        # Trust-layered identity resolver & minimal CRM hydrator
 │   │   │   ├── injection.py       # Hybrid heuristic + delimiter isolation + invariant enforcement
+│   │   │   ├── fallback.py        # Deterministic safe fallback extractor (LLM-unavailable reliability)
 │   │   │   ├── policy.py          # Escalation floors, booking gate, sales tact, selective needs_human
 │   │   │   ├── evidence.py        # Verbatim quote validator & span highlighter against immutable originals
 │   │   │   └── engine.py          # Single shared pipeline orchestrating deadline + 3-stage sandwich
 │   │   ├── llm/
-│   │   │   ├── adapter.py         # Unified async interface (gemini, groq, openrouter, ollama)
-│   │   │   ├── pacer.py           # Proactive RPM/TPM token bucket + Retry-After + daily-quota detection
-│   │   │   ├── prompts.py         # Prefix-cache-stable system rules + Hinglish few-shots
-│   │   │   └── verifier.py        # Experimental structural trigger checks for optional 2nd pass
+│   │   │   ├── interface.py       # Provider-agnostic async protocol & usage/request DTOs (M1)
+│   │   │   ├── adapter.py         # Unified async interface: gemini, groq, openrouter, ollama (M3)
+│   │   │   ├── pacer.py           # Proactive RPM/TPM token bucket + Retry-After + daily-quota detection (M3)
+│   │   │   ├── prompts.py         # Prefix-cache-stable system rules + Hinglish few-shots (M3)
+│   │   │   └── verifier.py        # Experimental structural trigger checks for optional 2nd pass (M3)
 │   │   ├── tools/
-│   │   │   └── mock_tools.py      # httpx.AsyncClient with endpoint allowlist, deadline-aware retries & Idempotency-Key
+│   │   │   ├── interface.py       # MockToolsClientProtocol & typed DTOs (M1)
+│   │   │   └── mock_tools.py      # httpx.AsyncClient with allowlist, deadline-aware retries & Idempotency-Key (M2)
 │   │   └── storage/
-│   │       ├── base.py            # Repository interface for workspace state & session-scoped demo state
-│   │       └── sqlalchemy_repo.py # Portable SQLite (local) / PostgreSQL (hosted) backend
+│   │       ├── database.py        # Portable SQLAlchemy engine + Alembic migration runner (M1)
+│   │       ├── models.py          # SQLAlchemy 2.0 ORM tables for optional workspace state (M1)
+│   │       └── repository.py      # Session-scoped WorkspaceRepository for SQLite/PostgreSQL (M1)
 │   └── tests/                     # Unit, integration, security, and provider chaos suites
 ├── web/                           # Next.js (App Router, TypeScript, Tailwind)
 │   ├── src/app/page.tsx           # Landing page (/)
@@ -56,7 +60,7 @@ Trackaroo Assignment/
    - Initial engineering parameter: `PROCESS_DEADLINE_S = 112.0` (leaving `8 s` buffer below `eval/run_dev.py`'s `120 s` timeout; treated strictly as a tunable initial parameter, not a proven optimum).
    - **Dynamic Operation Reservations** (replacing static worst-case waits):
      - Reserve an explicit serialization/transport margin (`SERIALIZATION_MARGIN_S`, e.g., `1.5 s`).
-     - Compute remaining mandatory reserve dynamically from what has **not yet completed**: e.g., before `create_ticket` has succeeded, reserve realistic retry capacity for mandatory ticket creation (noting 6 attempts at `3 s` max server delay + exponential backoff requires `~30.4 s` worst-case excluding network overhead and slot/409 recovery, rather than a flat `18 s` guess); once `customer_lookup` or `slot_availability` finishes, release its reservation immediately; for non-booking threads, do not reserve slot-check time.
+     - Compute remaining mandatory reserve dynamically from what has **not yet completed**: e.g., before `create_ticket` has succeeded, reserve realistic retry capacity for mandatory ticket creation (`DEFAULT_CREATE_TICKET_RESERVE_S = 34.0`, noting 6 attempts at `3 s` max server delay + exponential backoff requires `~30.4 s` worst-case excluding network overhead and slot/409 recovery); once `customer_lookup` (`10.0 s`) or `slot_availability` (`10.0 s`) finishes, release its reservation immediately; for non-booking threads, release slot reservation right away.
      - **Priority & Cancellation**: Mandatory `POST /create_ticket` outranks optional secondary LLM verification and supplementary reads; cancel or skip optional inference/retries whenever remaining unreserved budget drops below safe admission thresholds, without forcing normal fast requests to wait unnecessarily.
 
 ## 3. Three-Stage Deterministic Sandwich Details (ADR-003)
