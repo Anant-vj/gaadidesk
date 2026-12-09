@@ -41,6 +41,14 @@ class DailyQuotaExhaustedError(LLMProviderError):
     """Raised when a provider daily quota (RPD/TPD) is exhausted."""
 
 
+class UnsupportedStructuredOutputError(LLMProviderError):
+    """Raised when a configured provider/model does not support requested strict schema."""
+
+
+class InvalidStructuredOutputError(LLMProviderError):
+    """Raised when provider output fails strict JSON or internal schema validation."""
+
+
 class WorkspacePersistenceError(AgentError):
     """Raised when optional workspace database operations fail."""
 

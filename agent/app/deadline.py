@@ -13,6 +13,7 @@ from app.exceptions import DeadlineExceededError
 # excluding network latency; reserving ~34s for mandatory create_ticket protects recovery
 # while releasing immediately once create_ticket completes or when already skipped.
 DEFAULT_CREATE_TICKET_RESERVE_S = 34.0
+DEFAULT_BOOKING_CONFLICT_FALLBACK_RESERVE_S = 10.0
 DEFAULT_SLOT_CHECK_RESERVE_S = 10.0
 DEFAULT_CUSTOMER_LOOKUP_RESERVE_S = 10.0
 
@@ -60,6 +61,9 @@ class DeadlineBudget:
             budget.reserve_operation("customer_lookup", DEFAULT_CUSTOMER_LOOKUP_RESERVE_S)
         if expect_slot_check:
             budget.reserve_operation("slot_availability", DEFAULT_SLOT_CHECK_RESERVE_S)
+            budget.reserve_operation(
+                "booking_conflict_fallback", DEFAULT_BOOKING_CONFLICT_FALLBACK_RESERVE_S
+            )
         return budget
 
     def elapsed_s(self) -> float:

@@ -46,6 +46,7 @@ class Settings(BaseSettings):
 
     # Optional same-provider verification model (defaults to llm_model when unset)
     llm_strong_model: str = Field(default="", alias="LLM_STRONG_MODEL")
+    ollama_host: str = Field(default="http://localhost:11434", alias="OLLAMA_HOST")
 
     # Initial deadline parameters (tunable, not assumed optimal)
     process_deadline_s: float = Field(default=112.0, gt=5.0, le=120.0, alias="PROCESS_DEADLINE_S")
@@ -71,12 +72,12 @@ class Settings(BaseSettings):
             return value.strip().lower()
         return value
 
-    @field_validator("mock_tools_url")
+    @field_validator("mock_tools_url", "ollama_host")
     @classmethod
     def _strip_trailing_slash(cls, value: str) -> str:
         cleaned = value.strip().rstrip("/")
         if not cleaned.startswith(("http://", "https://")):
-            raise ValueError("MOCK_TOOLS_URL must use http:// or https://")
+            raise ValueError("Service URL must use http:// or https://")
         return cleaned
 
     @property
