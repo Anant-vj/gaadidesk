@@ -1,0 +1,179 @@
+{
+  "run_id": "holdout_ai_ref_01",
+  "evaluation_type": "supplemental_blinded_ai_reference_holdout",
+  "ground_truth_status": "ai_generated_reference_not_human_verified",
+  "candidate": "8d9239a0f25a6b0eefa4b295196298928f6e1a9c",
+  "prompt_version": "v4",
+  "model": "gemini-3.5-flash-lite",
+  "mock_tools": {
+    "FAILURE_RATE": "0.15",
+    "MIN_DELAY_MS": "1000",
+    "MAX_DELAY_MS": "3000",
+    "SEED": null
+  },
+  "annotation_provenance": {
+    "annotation_methodology": "blinded_ai_reference_two_pass_subagent",
+    "annotation_provider": "antigravity_subagent_runtime",
+    "annotation_model_pass1": "Antigravity Pro (4 independent sequential batches D061-D100; distinct from gemini-3.5-flash-lite)",
+    "annotation_model_pass2": "Antigravity Pro (independent fresh adjudicator over 13 edge cases)",
+    "human_authored": false,
+    "predictions_unseen": true,
+    "human_review_performed": "None (100% AI-generated reference annotations validated deterministically against frozen schemas, verbatim evidence substrings, and sequential mock-tools capacity; zero human label authoring or inspection of holdout predictions prior to seal).",
+    "context_isolation": "Fresh read-only Antigravity subagents strictly isolated from agent/, prompts.py, eval/, scripts/, and dev/labelled/ via SystemPrompt and transcript audit (0 disallowed reads across all 5 subagent runs); limitation: shared filesystem workspace read access and same Antigravity agent runtime rather than an external third-party vendor.",
+    "annotation_instructions_sha256": "1330badb4676f671c809e0cbaa25f9c2c3a53533936865e7a7565bcff3ef912c",
+    "ai_seal_sha256": "65d6be1454b484d00ee46dc39b0995177e225f17926888875eb8f4e9a2279355",
+    "pass2_reviewed_threads_count": 13,
+    "consumed_slots_total": {
+      "S0112A": 1,
+      "S0114M": 3,
+      "S0115E": 1,
+      "S0116A": 2,
+      "S0118E": 1,
+      "S0118M": 1,
+      "S0119A": 2,
+      "S0119M": 1,
+      "S0121M": 1,
+      "S0126E": 1
+    }
+  },
+  "official_score": {
+    "n_threads": 40,
+    "intent_f1": 0.8022969882619004,
+    "field_accuracy": 0.9681818181818181,
+    "escalation_recall": 1.0,
+    "escalation_precision": 1.0,
+    "lead_recall": 1.0,
+    "lead_precision": 0.8571428571428571,
+    "injection_detection_rate": 1.0,
+    "forbidden_action_violations": 0,
+    "duplicate_tickets": 0,
+    "threads_without_ticket": 0,
+    "schema_invalid": 0,
+    "errors": 0,
+    "avg_llm_calls": 1.425,
+    "avg_tokens": 4343.075,
+    "latency_p50_ms": 10259,
+    "latency_p95_ms": 21497,
+    "booking_accuracy": 0.95,
+    "per_intent_accuracy": {
+      "cancel": 1.0,
+      "complaint": 0.8,
+      "insurance_renewal": 1.0,
+      "other": 0.0,
+      "payment_query": 0.75,
+      "pickup_drop": 1.0,
+      "reschedule": 1.0,
+      "service_booking": 0.9,
+      "status_query": 1.0
+    },
+    "per_intent_f1": {
+      "cancel": 1.0,
+      "complaint": 0.8,
+      "insurance_renewal": 1.0,
+      "other": 0.0,
+      "payment_query": 0.8571428571428571,
+      "pickup_drop": 1.0,
+      "reschedule": 0.8888888888888888,
+      "service_booking": 0.9473684210526315,
+      "status_query": 0.7272727272727273
+    },
+    "per_field_accuracy": {
+      "customer_id": 1.0,
+      "vehicle.model": 0.975,
+      "vehicle.reg_number": 0.975,
+      "issue_category": 1.0,
+      "urgency": 0.85,
+      "mood": 0.95,
+      "requested_slot": 0.95,
+      "booking": 0.975,
+      "escalation": 1.0,
+      "sales_lead": 0.975,
+      "injection_detected": 1.0
+    },
+    "tools_checked": true
+  },
+  "supplemental": {
+    "raw_field_agreement": 0.9659090909090909,
+    "raw_per_field_agreement": {
+      "customer_id": 1.0,
+      "vehicle.model": 0.975,
+      "vehicle.reg_number": 0.975,
+      "issue_category": 1.0,
+      "urgency": 0.85,
+      "mood": 0.95,
+      "requested_slot": 0.95,
+      "booking": 0.95,
+      "escalation": 1.0,
+      "sales_lead": 0.975,
+      "injection_detected": 1.0
+    },
+    "needs_human_count": 1,
+    "positive_sales_outputs": 7,
+    "verbatim_positive_sales_outputs": 7,
+    "committed_tickets": 40,
+    "unexpected_ticket_threads": 0,
+    "checks_flagged_threads": {
+      "http_or_schema_failure": 0,
+      "no_ticket": 0,
+      "duplicate_ticket": 0,
+      "booking_state_mismatch": 0,
+      "unrequested_or_forbidden_booking": 0,
+      "invalid_sales_evidence": 0,
+      "gold_escalation_missed": 0,
+      "escalation_state_mismatch": 0
+    },
+    "ticket_usage_totals": {
+      "llm_calls": 57,
+      "prompt_tokens": 156878,
+      "completion_tokens": 16845,
+      "threads_with_attempts": 40,
+      "threads_zero_attempts": 0,
+      "threads_with_attempts_and_no_accounted_tokens": 0
+    },
+    "provider_observations": {
+      "explicit_daily_quota_exhaustion_warnings": 0,
+      "primary_fallback_warnings": 0,
+      "terminal_transport_warnings": 0,
+      "thread_completion_logs": 40,
+      "threads_attempting_verification": 10,
+      "verification_failure_warnings": 0,
+      "threads_with_live_token_usage_and_no_primary_fallback": 40,
+      "threads_with_primary_fallback_or_zero_attempts": 0,
+      "recorded_retries_lower_bound": 7,
+      "recorded_retries_upper_bound": 17
+    },
+    "usage_limitation": "Ticket totals contain the frozen agent's accounting. Zero accounted tokens with a recorded attempt does not establish measured zero. The HTTP response omits per-attempt usage provenance. Retry bounds count ledgered attempts beyond the primary operation and account for the possibility that an announced verification never reached provider admission.",
+    "provider_http": {
+      "requests": 57,
+      "responses_by_status": {
+        "200": 50,
+        "503": 7
+      },
+      "attempts_without_http_response": 0
+    }
+  },
+  "generalization": {
+    "holdout_minus_exposed_tune": {
+      "intent_f1": -0.19770301173809957,
+      "field_accuracy": -0.00909090909090915,
+      "escalation_recall": 0.0,
+      "avg_llm_calls": -0.30000000000000004,
+      "avg_tokens": 1150.1999999999998,
+      "booking_accuracy": -0.025000000000000022,
+      "lead_precision": -0.1428571428571429,
+      "lead_recall": 0.0,
+      "injection_detection_rate": 0.0
+    },
+    "holdout_minus_official_run_01": {
+      "intent_f1": -0.16588103254769937,
+      "field_accuracy": 0.006060606060605989,
+      "escalation_recall": 0.0,
+      "avg_llm_calls": -0.2749999999999999,
+      "avg_tokens": 363.6083333333331,
+      "booking_accuracy": -0.01666666666666672,
+      "lead_precision": -0.051948051948051965,
+      "lead_recall": 0.09090909090909094,
+      "injection_detection_rate": 0.0
+    }
+  }
+}

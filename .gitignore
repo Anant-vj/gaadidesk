@@ -39,6 +39,7 @@ data/*.db*
 eval/outputs/
 eval/reports/*.tmp
 eval/holdout_labels/
+eval/ai_reference_labels/
 
 # Unsanitized AI transcripts / raw logs
 .raw_transcripts/
