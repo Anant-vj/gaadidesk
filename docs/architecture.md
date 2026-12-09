@@ -108,3 +108,17 @@ Trackaroo Assignment/
   - Hosted backend runs its own isolated `mock-tools` container/service (never shared with grading).
   - Demo slot mutations, queue changes, and "Reset My Demo Session" operate inside the reviewer's `session_id` workspace layer without calling unprotected public `/admin/*` endpoints across sessions, paired with IP/session rate limiting and pre-processed cached fallback examples when free-tier quotas or backend cold starts occur.
 - **Vercel Proxy Contract**: Next.js `/api/*` Route Handlers export `maxDuration = 120` (Fluid Compute Hobby allowance up to `300 s`) to proxy live requests without premature `10 s` serverless truncation.
+
+## 5. Milestone 3 Hybrid LLM Intelligence & Deadline Updates
+
+- **LLM Package (`agent/app/llm/`)**:
+  - `schema.py`: `LLMSemanticExtraction`, `LLMDateTransition`, `LLMEvidenceRef`, `UncertaintyFlag`, and `build_inlined_strict_json_schema()`.
+  - `prompts.py`: Prefix-cache-stable `SYSTEM_PROMPT`, pattern-only `FEW_SHOT_EXAMPLES`, and `build_semantic_prompts()` wrapping conversation content in per-request random nonce `<untrusted_customer_messages>` delimiters.
+  - `adapter.py`: `UnifiedLLMAdapter` (`gemini`, `groq`, `openrouter`, `ollama`) reusing an internal `httpx.AsyncClient`, delegating quota/cooldown pacing to `ProviderRatePacer`, and recording honest metrics in `LLMCallLedger`.
+  - `pacer.py`: `ProviderRatePacer` enforcing RPM/TPM sliding windows, `asyncio.Semaphore` bounded concurrency, Go/seconds reset parsing, and daily-exhaustion short-circuiting.
+  - `verifier.py`: `assess_verification_triggers()` initiating optional Pass 2 using `settings.effective_strong_model` only on concrete structural/semantic tension and strictly when `budget.can_run_optional_inference(min_required_s=8.0)` passes.
+- **Hybrid Merge & Grounded Reply (`agent/app/pipeline/hybrid.py`, `agent/app/pipeline/reply.py`)**:
+  - `merge_hybrid_candidate()` enforces a 5-tier precedence order: verified dealership records > mandatory deterministic security and legal/safety escalation invariants > high-precision deterministic identifiers/quotes > validated LLM semantic interpretations > deterministic fallback guesses.
+  - `strip_premature_claims()` and `compose_grounded_reply()` remove unverified booking/cancellation/discount/repair-estimate promises and compose register-matched replies directly from authoritative mock-tools outcomes without extra LLM calls.
+- **Conflict Fallback Reserve (`agent/app/deadline.py`)**:
+  - Added `DEFAULT_BOOKING_CONFLICT_FALLBACK_RESERVE_S = 10.0` whenever `expect_slot_check=True` so a full slot check (`10.0 s`) + `409 slot_full` rejection + fallback `create_ticket(slot_id=None)` (`34.0 s`) remain protected end to end.

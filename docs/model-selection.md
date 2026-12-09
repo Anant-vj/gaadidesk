@@ -17,6 +17,14 @@
 - Optional `LLM_STRONG_MODEL` is strictly intra-provider (same key/endpoint) and defaults silently to `LLM_MODEL` if unset.
 - Recommended grading config in `DECISIONS.md` and `docker-compose.yml` must use one verified single-model winner that passes 200+ threads safely on standard free-tier grader keys.
 
+## 2a. Milestone 3 Adapter, Schema & Caching Implementation
+
+- **Unified Adapter (`agent/app/llm/adapter.py`)**: Asynchronous `httpx` client implementing structured extraction across `gemini` (`x-goog-api-key` header, `responseJsonSchema`, bounded `thinkingConfig`, `thoughtsTokenCount` + `cachedContentTokenCount`), `groq` (`json_schema` `strict: true`, `reasoning_effort`, `reasoning_format: "parsed"`), `openrouter` (`json_schema` `strict: true`), and `ollama` (`/api/chat` `format`, `trust_env=False`, `OLLAMA_HOST`). Unsupported strict-schema `400` responses raise `UnsupportedStructuredOutputError` with zero silent downgrade.
+- **Strict Inlined Schema (`agent/app/llm/schema.py`)**: `build_inlined_strict_json_schema()` dereferences Pydantic v2 `$defs`/`$ref` nodes, enforces `additionalProperties: false`, and requires all properties on `LLMSemanticExtraction`.
+- **Caching Realities**: Verified official docs indicate Gemini implicit caching requires `2,048` min tokens on 2.5 and `4,096` on 3.1/4, so the compact `<1,500`-token static system prefix stays below Gemini's automatic implicit caching floor (favoring Groq's prompt caching where supported unless prefix length changes).
+- **Rate Pacing & Accounting (`agent/app/llm/pacer.py`, `agent/app/llm/interface.py`)**: Sliding-window RPM/TPM tracking, `asyncio.Semaphore` concurrency bound, `Retry-After` and Go-duration header parsing (`1m30s`, `450ms`), immediate `DailyQuotaExhaustedError` abort on daily limits or `>180 s` resets, and honest `LLMCallLedger` accounting (`tokens_estimated=True` whenever usage metadata is omitted on failed/unreported responses).
+- **Reproducible Tuning Harness (`scripts/benchmark_tune.py`)**: Isolated runner restricted exclusively to `dev_tune_40` and `dev_labelled_sanity_20`; preserves blind holdout isolation and never writes root `results.json`.
+
 ## 3. Benchmarking Protocol on `dev_tune_40` (Phase 2 Gate)
 
 Before locking the primary model, run controlled benchmarks exclusively on the `40` tuning threads (`dev_tune_40` in [dataset-partition.json](dataset-partition.json)) across viable candidates (at minimum: best live Gemini Flash/Flash-Lite candidate vs. best live Groq `gpt-oss` / `qwen3.8` candidate):
@@ -34,6 +42,7 @@ Before locking the primary model, run controlled benchmarks exclusively on the `
   3. Suspected Hinglish sarcasm / repeat-complaint frustration vs. anger boundary (`complaint` / `status_query` with `frustrated`).
   4. Invalid/non-verbatim `sales_lead.evidence` returned on Pass 1, or unresolved temporal conflict across multiple turns.
 
-## 5. Current Blocker
+## 5. Current Blocker & Milestone 3 Status
 
-- **Blocker**: No `GEMINI_API_KEY`, `GROQ_API_KEY`, or `OPENROUTER_API_KEY` is currently configured in the workspace environment, so live account RPM/RPD/TPM/TPD headers and `dev_tune_40` model benchmarks cannot yet execute.
+- **Implemented & Offline-Verified**: All four provider adapters, strict schema inlining, `ProviderRatePacer`, Pass 1 + trigger-based Pass 2 `assess_verification_triggers()`, hybrid 5-tier precedence merge, grounded `compose_grounded_reply()`, `scripts/benchmark_tune.py`, and provider/security/E2E mocked tests are implemented and passing.
+- **Pending Live Gate (Blocked on Credentials)**: No `LLM_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, or `OPENROUTER_API_KEY` is configured in the workspace environment, and local `ollama` is unavailable. Therefore, live account RPM/TPM/RPD/TPD header inspection, `dev_tune_40` cross-model benchmarking, experimental Pass 2 verification uplift measurement, and final primary model selection remain **pending / blocked** until free-tier keys are supplied locally.
