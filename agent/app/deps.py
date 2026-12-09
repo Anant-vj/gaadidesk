@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from sqlalchemy import Engine
 
 from app.config import Settings, get_settings
+from app.llm.adapter import UnifiedLLMAdapter
+from app.llm.interface import LLMProviderProtocol
 from app.logging import configure_logging
 from app.pipeline.engine import ServiceDeskEngine
 from app.storage.database import (
@@ -28,6 +30,7 @@ class AppContainer:
     settings: Settings
     logger: logging.Logger
     tools_client: MockToolsClientProtocol
+    llm_adapter: LLMProviderProtocol | None
     engine: ServiceDeskEngine
     workspace_engine: Engine | None = None
     workspace_repo: WorkspaceRepository | None = None
@@ -38,8 +41,9 @@ class AppContainer:
         settings: Settings | None = None,
         *,
         tools_client: MockToolsClientProtocol | None = None,
+        llm_adapter: LLMProviderProtocol | None = None,
     ) -> "AppContainer":
-        """Build container without forcing database setup unless workspace is enabled."""
+        """Build container without forcing database or LLM keys unless configured."""
         cfg = settings or get_settings()
         secrets = [
             cfg.llm_api_key.get_secret_value(),
@@ -51,7 +55,13 @@ class AppContainer:
             cfg.mock_tools_url,
             logger=logger,
         )
-        desk_engine = ServiceDeskEngine(settings=cfg, tools=tools)
+        llm: LLMProviderProtocol | None = llm_adapter
+        if llm is None and cfg.is_llm_configured:
+            llm = UnifiedLLMAdapter(cfg, logger=logger)
+
+        desk_engine = ServiceDeskEngine(
+            settings=cfg, tools=tools, llm=llm, logger=logger
+        )
 
         db_engine: Engine | None = None
         repo: WorkspaceRepository | None = None
@@ -70,6 +80,7 @@ class AppContainer:
             settings=cfg,
             logger=logger,
             tools_client=tools,
+            llm_adapter=llm,
             engine=desk_engine,
             workspace_engine=db_engine,
             workspace_repo=repo,
@@ -83,9 +94,10 @@ class AppContainer:
         return "ok"
 
     async def aclose(self) -> None:
-        """Close async HTTP tool pool and optional SQLAlchemy connection pool cleanly."""
-        aclose_fn = getattr(self.tools_client, "aclose", None)
-        if aclose_fn is not None:
-            await aclose_fn()
+        """Close async HTTP pools and optional SQLAlchemy connection pool cleanly."""
+        for client in (self.tools_client, self.llm_adapter):
+            aclose_fn = getattr(client, "aclose", None)
+            if aclose_fn is not None:
+                await aclose_fn()
         if self.workspace_engine is not None:
             self.workspace_engine.dispose()

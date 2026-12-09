@@ -64,7 +64,7 @@ def compute_urgency(
     *,
     escalate: bool,
 ) -> UrgencyLevel:
-    """Calibrate urgency strictly against thread.now, deadlines, and CRM expiry."""
+    """Calibrate urgency strictly against thread.now, deadlines, CRM expiry, and LLM semantics."""
     if escalate:
         return "high"
 
@@ -97,6 +97,9 @@ def compute_urgency(
                 return "high"
         except ValueError:
             pass
+
+    if candidate.urgency_hint in ("low", "medium", "high") and candidate.extraction_source.startswith("llm:"):
+        return candidate.urgency_hint  # type: ignore[return-value]
 
     if any(w in customer_text for w in ("this week", "is hafte", "weekend")):
         return "medium"
@@ -172,11 +175,20 @@ def evaluate_policy_before_booking(
 
     # 7. Calibrated selective abstention (do NOT equate escalate with needs_human,
     #    and do NOT abstain solely because a clear slot ask lacks a window -> awaiting_customer handles that)
+    material_flags = {
+        "ambiguous_customer_identity",
+        "ambiguous_vehicle",
+        "contradictory_intents",
+        "conflicting_preferences",
+        "ambiguous_temporal",
+        "insufficient_context",
+        "fallback_low_confidence_intent",
+        "ambiguous_security_signal_requires_review",
+    }
     needs_human = bool(
         identity.customer_ambiguous
         or identity.vehicle_ambiguous
-        or ("fallback_low_confidence_intent" in candidate.uncertainty_reasons)
-        or ("ambiguous_security_signal_requires_review" in candidate.uncertainty_reasons)
+        or (set(candidate.uncertainty_reasons) & material_flags)
     )
 
     # 8. Minimal authorized CRM snapshot for advisor cockpit only

@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import Settings, get_settings
 from app.deps import AppContainer
+from app.llm.interface import LLMProviderProtocol
 from app.schemas.official import ThreadInput, TicketOutput
 from app.tools.interface import MockToolsClientProtocol
 
@@ -24,12 +25,15 @@ def create_app(
     settings: Settings | None = None,
     *,
     tools_client: MockToolsClientProtocol | None = None,
+    llm_adapter: LLMProviderProtocol | None = None,
 ) -> FastAPI:
     """Create configured FastAPI app instance supporting isolated testing."""
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        container = AppContainer.create(settings, tools_client=tools_client)
+        container = AppContainer.create(
+            settings, tools_client=tools_client, llm_adapter=llm_adapter
+        )
         application.state.container = container
         try:
             yield
