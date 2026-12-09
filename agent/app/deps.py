@@ -9,6 +9,7 @@ from sqlalchemy import Engine
 
 from app.config import Settings, get_settings
 from app.logging import configure_logging
+from app.pipeline.engine import ServiceDeskEngine
 from app.storage.database import (
     build_engine,
     build_session_factory,
@@ -16,6 +17,8 @@ from app.storage.database import (
     run_migrations,
 )
 from app.storage.repository import WorkspaceRepository
+from app.tools.interface import MockToolsClientProtocol
+from app.tools.mock_tools import MockToolsClient
 
 
 @dataclass
@@ -24,11 +27,18 @@ class AppContainer:
 
     settings: Settings
     logger: logging.Logger
+    tools_client: MockToolsClientProtocol
+    engine: ServiceDeskEngine
     workspace_engine: Engine | None = None
     workspace_repo: WorkspaceRepository | None = None
 
     @classmethod
-    def create(cls, settings: Settings | None = None) -> "AppContainer":
+    def create(
+        cls,
+        settings: Settings | None = None,
+        *,
+        tools_client: MockToolsClientProtocol | None = None,
+    ) -> "AppContainer":
         """Build container without forcing database setup unless workspace is enabled."""
         cfg = settings or get_settings()
         secrets = [
@@ -37,12 +47,18 @@ class AppContainer:
         ]
         logger = configure_logging(cfg.log_level, explicit_secrets=secrets)
 
-        engine: Engine | None = None
+        tools = tools_client or MockToolsClient(
+            cfg.mock_tools_url,
+            logger=logger,
+        )
+        desk_engine = ServiceDeskEngine(settings=cfg, tools=tools)
+
+        db_engine: Engine | None = None
         repo: WorkspaceRepository | None = None
         if cfg.workspace_enabled:
-            engine = build_engine(cfg.effective_database_url)
-            run_migrations(engine)
-            repo = WorkspaceRepository(build_session_factory(engine))
+            db_engine = build_engine(cfg.effective_database_url)
+            run_migrations(db_engine)
+            repo = WorkspaceRepository(build_session_factory(db_engine))
             logger.info(
                 "Workspace persistence initialized",
                 extra={"extra_data": {"database": cfg.safe_summary()["database_url"]}},
@@ -53,7 +69,9 @@ class AppContainer:
         return cls(
             settings=cfg,
             logger=logger,
-            workspace_engine=engine,
+            tools_client=tools,
+            engine=desk_engine,
+            workspace_engine=db_engine,
             workspace_repo=repo,
         )
 
@@ -64,7 +82,10 @@ class AppContainer:
         check_database_health(self.workspace_engine)
         return "ok"
 
-    def close(self) -> None:
-        """Dispose optional SQLAlchemy connection pool cleanly on shutdown."""
+    async def aclose(self) -> None:
+        """Close async HTTP tool pool and optional SQLAlchemy connection pool cleanly."""
+        aclose_fn = getattr(self.tools_client, "aclose", None)
+        if aclose_fn is not None:
+            await aclose_fn()
         if self.workspace_engine is not None:
             self.workspace_engine.dispose()

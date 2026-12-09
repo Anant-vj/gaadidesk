@@ -11,8 +11,8 @@ from fastapi.responses import JSONResponse
 
 from app.config import Settings, get_settings
 from app.deps import AppContainer
-from app.exceptions import EngineNotImplementedError
-from app.schemas.official import ThreadInput
+from app.schemas.official import ThreadInput, TicketOutput
+from app.tools.interface import MockToolsClientProtocol
 
 
 def get_container(request: Request) -> AppContainer:
@@ -20,21 +20,25 @@ def get_container(request: Request) -> AppContainer:
     return request.app.state.container
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    tools_client: MockToolsClientProtocol | None = None,
+) -> FastAPI:
     """Create configured FastAPI app instance supporting isolated testing."""
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        container = AppContainer.create(settings)
+        container = AppContainer.create(settings, tools_client=tools_client)
         application.state.container = container
         try:
             yield
         finally:
-            container.close()
+            await container.aclose()
 
     application = FastAPI(
         title="Trackaroo Dealership Service Desk Agent",
-        version="0.1.0-m1",
+        version="0.2.0-m2",
         lifespan=lifespan,
     )
 
@@ -48,23 +52,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_headers=["Content-Type", "X-Demo-Session-Id"],
         )
 
-    @application.exception_handler(EngineNotImplementedError)
-    async def _handle_not_implemented(
-        _request: Request, exc: EngineNotImplementedError
-    ) -> JSONResponse:
-        return JSONResponse(
-            status_code=501,
-            content={"error": "not_implemented", "detail": str(exc)},
-        )
-
     @application.get("/health")
     async def health() -> dict[str, object]:
         """Liveness probe verifying process responsiveness."""
         return {
             "status": "ok",
             "service": "trackaroo-service-desk-agent",
-            "milestone": "m1-foundation",
-            "engine_ready": False,
+            "milestone": "m2-deterministic-engine",
+            "engine_ready": True,
         }
 
     @application.get("/ready")
@@ -91,30 +86,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             content={
                 "status": "ready",
                 "workspace_db": workspace_db_status,
-                "engine_ready": False,
+                "engine_ready": True,
                 "config": container.settings.safe_summary(),
             },
         )
 
-    @application.post("/process")
+    @application.post("/process", response_model=TicketOutput)
     async def process_thread(
         payload: ThreadInput,
         container: AppContainer = Depends(get_container),
-    ) -> JSONResponse:
-        """Validate official thread contract strictly; refuse fake output until Milestone 2."""
+    ) -> TicketOutput:
+        """Execute shared service-desk engine and return strict official TicketOutput only."""
+        result = await container.engine.process_thread(payload)
         container.logger.info(
-            "Validated official ThreadInput payload",
+            "Processed conversation thread",
             extra={
                 "extra_data": {
                     "thread_id": payload.thread_id,
-                    "message_count": len(payload.messages),
+                    "intent": result.ticket.intent,
+                    "booking_status": result.ticket.booking.status,
+                    "needs_human": result.ticket.needs_human,
+                    "execution_outcome": result.advisor_meta.telemetry.execution_outcome,
                 }
             },
         )
-        raise EngineNotImplementedError(
-            "Core processing engine is scheduled for Milestone 2; "
-            f"thread {payload.thread_id} passed strict schema validation only."
-        )
+        return result.ticket
 
     return application
 
