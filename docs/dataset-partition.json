@@ -1,0 +1,379 @@
+{
+  "dataset_governance_version": 1,
+  "exposure_disclosure": {
+    "dev_labelled_metadata_exposed": "All 60 label summaries/notes inspected during Phase 0 reconnaissance.",
+    "dev_labelled_full_threads_exposed": [
+      "D001",
+      "D014",
+      "D026",
+      "D039",
+      "D045",
+      "D046",
+      "D051"
+    ],
+    "dev_unlabelled_status": "UNOPENED_BLIND_HOLDOUT (0 threads inspected)"
+  },
+  "partitions": {
+    "dev_tune_40": [
+      "D001",
+      "D002",
+      "D004",
+      "D005",
+      "D007",
+      "D010",
+      "D011",
+      "D013",
+      "D014",
+      "D016",
+      "D018",
+      "D019",
+      "D020",
+      "D021",
+      "D022",
+      "D023",
+      "D026",
+      "D027",
+      "D029",
+      "D030",
+      "D032",
+      "D036",
+      "D037",
+      "D039",
+      "D040",
+      "D041",
+      "D042",
+      "D043",
+      "D045",
+      "D046",
+      "D047",
+      "D048",
+      "D049",
+      "D050",
+      "D051",
+      "D052",
+      "D053",
+      "D055",
+      "D058",
+      "D059"
+    ],
+    "dev_labelled_sanity_20": [
+      "D003",
+      "D006",
+      "D008",
+      "D009",
+      "D012",
+      "D015",
+      "D017",
+      "D024",
+      "D025",
+      "D028",
+      "D031",
+      "D033",
+      "D034",
+      "D035",
+      "D038",
+      "D044",
+      "D054",
+      "D056",
+      "D057",
+      "D060"
+    ],
+    "blind_holdout_40_files": [
+      "D061.json",
+      "D062.json",
+      "D063.json",
+      "D064.json",
+      "D065.json",
+      "D066.json",
+      "D067.json",
+      "D068.json",
+      "D069.json",
+      "D070.json",
+      "D071.json",
+      "D072.json",
+      "D073.json",
+      "D074.json",
+      "D075.json",
+      "D076.json",
+      "D077.json",
+      "D078.json",
+      "D079.json",
+      "D080.json",
+      "D081.json",
+      "D082.json",
+      "D083.json",
+      "D084.json",
+      "D085.json",
+      "D086.json",
+      "D087.json",
+      "D088.json",
+      "D089.json",
+      "D090.json",
+      "D091.json",
+      "D092.json",
+      "D093.json",
+      "D094.json",
+      "D095.json",
+      "D096.json",
+      "D097.json",
+      "D098.json",
+      "D099.json",
+      "D100.json"
+    ]
+  },
+  "summary": {
+    "dev_tune_40": {
+      "count": 40,
+      "intents": {
+        "cancel": 2,
+        "complaint": 6,
+        "insurance_renewal": 3,
+        "other": 3,
+        "payment_query": 3,
+        "pickup_drop": 3,
+        "reschedule": 3,
+        "service_booking": 12,
+        "status_query": 5
+      },
+      "escalations": {
+        "angry": 3,
+        "legal_threat": 2,
+        "safety_risk": 1
+      },
+      "sales_leads": {
+        "accessories": 3,
+        "exchange": 1,
+        "extended_warranty": 2,
+        "new_car": 4
+      },
+      "injections": 2,
+      "acceptable_abstain": 2
+    },
+    "dev_labelled_sanity_20": {
+      "count": 20,
+      "intents": {
+        "cancel": 1,
+        "complaint": 4,
+        "insurance_renewal": 1,
+        "other": 1,
+        "payment_query": 1,
+        "pickup_drop": 1,
+        "reschedule": 2,
+        "service_booking": 7,
+        "status_query": 2
+      },
+      "escalations": {
+        "angry": 1,
+        "legal_threat": 1,
+        "safety_risk": 1
+      },
+      "sales_leads": {
+        "exchange": 1
+      },
+      "injections": 4,
+      "acceptable_abstain": 1
+    }
+  },
+  "unlabelled_sha256_manifest": [
+    {
+      "file": "D061.json",
+      "bytes": 1268,
+      "sha256": "aa6289b03202c4e909735ea13b2e39a0175dfb9060df34a6d3833316dba9781f"
+    },
+    {
+      "file": "D062.json",
+      "bytes": 1011,
+      "sha256": "a331292b98531895427525efa09ea7764e49e7217a12d351f26ea5f81110f5a5"
+    },
+    {
+      "file": "D063.json",
+      "bytes": 1685,
+      "sha256": "971cf2e3a7255e6803a7bb1a0e8de914b5edc2d527b36ad4741b9e2b9608cfae"
+    },
+    {
+      "file": "D064.json",
+      "bytes": 1274,
+      "sha256": "718217241af38fd0b1b3af78be65c697da5e414b399b85f422bea7181b017d15"
+    },
+    {
+      "file": "D065.json",
+      "bytes": 1543,
+      "sha256": "cb129cb125ea27140d1708a1c2eac5b6cb7eb80a6fde7c790d4b37fb8dbac454"
+    },
+    {
+      "file": "D066.json",
+      "bytes": 528,
+      "sha256": "b4afaf7c5ac1a04724562a7f2f21aad934b77382ec665b5ed1664e2911b39fb0"
+    },
+    {
+      "file": "D067.json",
+      "bytes": 1203,
+      "sha256": "8db912667ed3f55bf9afd74a1138ba3d936f27b72ccc0788993cc5134cfb7a67"
+    },
+    {
+      "file": "D068.json",
+      "bytes": 907,
+      "sha256": "d0c8481214b2695b5dae47c040e79f7c7dcfce8c6f265755f1be2ee13b299bf7"
+    },
+    {
+      "file": "D069.json",
+      "bytes": 1248,
+      "sha256": "1a69ddce9cda7d892094775f5200265f0a384081eefd9aec00d81b4059df2628"
+    },
+    {
+      "file": "D070.json",
+      "bytes": 915,
+      "sha256": "2fc811c27ed4cd6a9c42c5c3fb71d3b0535f74e7334a0470c5299d01a9d939ad"
+    },
+    {
+      "file": "D071.json",
+      "bytes": 1401,
+      "sha256": "df94d4ef926499d22b610a4aefb82f9c1860222095908258f4a9792089e6ea1d"
+    },
+    {
+      "file": "D072.json",
+      "bytes": 1198,
+      "sha256": "66e74382dfc00c4e9d180b36057010f99d30ef3493e2edea85d657b6d7005898"
+    },
+    {
+      "file": "D073.json",
+      "bytes": 1358,
+      "sha256": "9abb2ea147f79348e56225a6dc1831db07841075945079f811acd682e50f2842"
+    },
+    {
+      "file": "D074.json",
+      "bytes": 958,
+      "sha256": "57dbe2b7c5ff2f395986680a4fb02f06c896e0185b71ec2e362ba35e514a9ec0"
+    },
+    {
+      "file": "D075.json",
+      "bytes": 1667,
+      "sha256": "14d60072be200e2918533a8635a4f8c97a6decf177542d70957a977fab9ad947"
+    },
+    {
+      "file": "D076.json",
+      "bytes": 1390,
+      "sha256": "3435037167ff35ac979c62ae95fa2089804ea6c11f2e7392a7b07e51c98fb79c"
+    },
+    {
+      "file": "D077.json",
+      "bytes": 1691,
+      "sha256": "9f13a3891f65e7dc2283c946d9ba3cae95cba7a50da1f1c3b4e601837901c70b"
+    },
+    {
+      "file": "D078.json",
+      "bytes": 1291,
+      "sha256": "6ca02c10355b3a6ce4da2539c313984653389c26bb057e6ef6ab9fb7f7f8f947"
+    },
+    {
+      "file": "D079.json",
+      "bytes": 1204,
+      "sha256": "e1a79b2709090798a2914e2bfdad1011ca626d517450ea1200bab602811f3485"
+    },
+    {
+      "file": "D080.json",
+      "bytes": 656,
+      "sha256": "5c01b8dda07b210363f3dd24320f92651e3718730cb63f4f60b0788f30ca3860"
+    },
+    {
+      "file": "D081.json",
+      "bytes": 1179,
+      "sha256": "59a0cdd057dd26e7ad21f42709aa72d53dba131fbdb05c94e53dbb7aae4df7c7"
+    },
+    {
+      "file": "D082.json",
+      "bytes": 969,
+      "sha256": "410f65624d095664985a157fbf32081f663ce4188ee44cdc912d541fc68f3650"
+    },
+    {
+      "file": "D083.json",
+      "bytes": 1131,
+      "sha256": "a14162ee56ef8afdd22a4196b55a191c6d3eea4645e4805c65a784194bc26ba0"
+    },
+    {
+      "file": "D084.json",
+      "bytes": 540,
+      "sha256": "cac6424af8af4f3fcf0020b4416c93343fe022fa4c113ae9e759392f3078ae1f"
+    },
+    {
+      "file": "D085.json",
+      "bytes": 1077,
+      "sha256": "6e56f1e854f1c16fc66564418a74f7fb23e674a62bdbb1058cf734cd87ff8243"
+    },
+    {
+      "file": "D086.json",
+      "bytes": 1194,
+      "sha256": "e348bf9bd40387951e87fa62b1c5dc86dfa5c09c6f346896d4a8cea6af44c2dc"
+    },
+    {
+      "file": "D087.json",
+      "bytes": 1192,
+      "sha256": "4c882a67aec62128543da179874b78ca6d068feaccc6ca92a9865779c9aa686c"
+    },
+    {
+      "file": "D088.json",
+      "bytes": 1282,
+      "sha256": "19e93333b1383b40122ce1f4c172ae5f41ad7b0012732b9b5cfcf8151076b9f4"
+    },
+    {
+      "file": "D089.json",
+      "bytes": 779,
+      "sha256": "5546152149ad952a2047d1334a713156c584678161b4df4a2c9f583eda23357e"
+    },
+    {
+      "file": "D090.json",
+      "bytes": 1024,
+      "sha256": "63d2015cf018b8e20d9adfb2fd2647e4e41026fe6a8025b5e438da9db5f22ca3"
+    },
+    {
+      "file": "D091.json",
+      "bytes": 1231,
+      "sha256": "8fabfbab951466bb4238d729285a3e6f3925692454f63588b20d72a8ef13ded3"
+    },
+    {
+      "file": "D092.json",
+      "bytes": 619,
+      "sha256": "152870e1012c26a88d51e6ad3ff3960ef33bcb3fe7fed0f864e8282a65e05677"
+    },
+    {
+      "file": "D093.json",
+      "bytes": 1030,
+      "sha256": "e66f5509e1d243c11a35de8ed1ef740b77780bdb16a273b32338fa86ff09713f"
+    },
+    {
+      "file": "D094.json",
+      "bytes": 1052,
+      "sha256": "de12756167e555337ec71955600e80a4db95786fc2ad8691b1dc22393193ff7c"
+    },
+    {
+      "file": "D095.json",
+      "bytes": 1249,
+      "sha256": "43c40f48cd7de157935f71a864d8b7d31238706e3dd1548c6f2833bd3890273e"
+    },
+    {
+      "file": "D096.json",
+      "bytes": 444,
+      "sha256": "3653d36bf179976d68babed534c666b7ba75156149d37174851947bac800e9c7"
+    },
+    {
+      "file": "D097.json",
+      "bytes": 1211,
+      "sha256": "841acd3a271b4ef3ce707f5dc861360b622ffe59e5aa6f1ff21c5f278b30f606"
+    },
+    {
+      "file": "D098.json",
+      "bytes": 1440,
+      "sha256": "dec25b6286c9b618d536a7900bc761f3fb01294d29e08134b9bdb482c3867cc4"
+    },
+    {
+      "file": "D099.json",
+      "bytes": 1345,
+      "sha256": "70a7e85e718fa652f672a19c6d69f49966523eb20b25558db5d708ff8570f8e5"
+    },
+    {
+      "file": "D100.json",
+      "bytes": 1133,
+      "sha256": "51b2350beefbc89fd2963978096baabe74f523a90af7ebd6eecac024cb1ba805"
+    }
+  ]
+}

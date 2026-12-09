@@ -1,0 +1,52 @@
+# Implementation Roadmap (Phase 2 Execution Plan)
+
+> Phase 1 (Discovery, Audit & Architecture Consolidation) concludes upon user review of these documents. **Full application implementation starts only after Phase 1 sign-off.**
+
+## Milestone 1: Environment Bootstrap & Foundation (`agent/` Skeleton + Storage)
+- **Actions**:
+  - Start Docker Desktop daemon and verify `docker compose up mock-tools` boots cleanly.
+  - Initialize `agent/` Python 3.12+ project structure, `Dockerfile`, `requirements.txt`, Pydantic v2 strict `thread`/`ticket` schemas, and `docker-compose.yml` (`agent` on `:8000`, `mock-tools` on `:8081`).
+  - Implement portable SQLAlchemy storage layer (`SQLite` default locally, `PostgreSQL` via `DATABASE_URL`).
+- **Exit Gate**: `docker compose up` starts both services healthy; `POST /process` validates requests/responses against official JSON schemas; `pytest` runs starter-kit + schema contract tests.
+
+## Milestone 2: Deterministic Sandwich Core & Resilient `mock-tools` Client
+- **Actions**:
+  - Build `preprocess.py` (3-representation provenance, Devanagari-safe normalization, Jan 2027 `thread.now` calendar, plate/phone extraction, targeted PII masking).
+  - Build `identity.py` (trust-layered sender-first lookup + controlled fallback + isolation guards).
+  - Build `injection.py` (non-destructive hybrid signals + delimiter defense + invariant output guardrails).
+  - Build `mock_tools.py` (`httpx.AsyncClient` with strict endpoint allowlist, deadline-aware backoff, `Idempotency-Key`, zero `/admin/*` calls).
+  - Build `policy.py` & `evidence.py` (escalation floors, booking gate, sales tact gate, verbatim evidence verifier, deterministic fallback).
+- **Exit Gate**: All deterministic unit, integration (`X-Test-Force-Fail`, `409`, `404`), and security (`15` ADR-003 scenarios) `pytest` suites pass offline with zero LLM dependency.
+
+## Milestone 3: Provider Adapter, Rate-Limit Engine & Live Model Benchmarking
+- **Actions**:
+  - Build `llm/adapter.py` (`gemini`, `groq`, `openrouter`, `ollama`) + `llm/pacer.py` (RPM/TPM pacer, `Retry-After`, daily-quota detection, dynamic monotonic deadline manager, honest usage accounting).
+  - Verify live free-tier quotas on configured provider accounts (`GEMINI_API_KEY` / `GROQ_API_KEY`).
+  - Benchmark candidate models strictly on `dev_tune_40` across the 13 dimensions in [model-selection.md](model-selection.md).
+  - Experimentally calibrate selective secondary verification triggers (`LLM_STRONG_MODEL` defaulting to `LLM_MODEL`) and `needs_human` thresholds on `dev_tune_40`; verify sanity slice (`dev_labelled_sanity_20`).
+- **Exit Gate**: Winning single-model grading config locked in `docs/model-selection.md`; provider `429`/quota/timeout `pytest` suite passes; `dev_tune_40` & `dev_labelled_sanity_20` hit high accuracy within `<= 3` calls and `<= 4,000` tokens/thread.
+
+## Milestone 4: Blind Holdout Annotation, Frozen Eval & Official `results.json`
+- **Actions**:
+  - Freeze candidate code, prompts, policies, and model config.
+  - Perform blind human annotation of the 40 untouched `dev/unlabelled/threads/` (`eval/holdout_labels/`), verifying SHA-256 integrity of threads.
+  - Execute frozen agent once against `blind_holdout_40` + execute 3-run default-chaos official eval (`FAILURE_RATE=0.15`, `MIN_DELAY_MS=1000`, `MAX_DELAY_MS=3000`) on `dev/labelled/`.
+  - Commit pre-specified official `results.json` at repo root and record internal diagnostic/generalization report.
+- **Exit Gate**: `results.json` valid and verified; generalization gap documented honestly; 0 duplicate tickets and 0 missing tickets.
+
+## Milestone 5: Frontend Design Phase (`/` Landing Page & `/app` Advisor Cockpit)
+- **Actions**:
+  - Finalize product brand name (working name: *GaadiDesk*), typography, and automotive editorial design system.
+  - Build Next.js App Router frontend (`web/`):
+    - `/app` 3-column plain-language Tier-2/3 laptop cockpit (prioritized queue, unified WhatsApp/SMS thread with crossed-out superseded dates & bidirectional evidence highlights, editable draft composer with honest demo labeling, Next Step card, 1-click handover + notes + export, sales follow-up status + anger pause, collapsed Assistant Stats drawer, keyboard accessibility).
+    - `/` commercial landing page for Indian dealership owners wired via Next.js `/api/*` Route Handlers (`maxDuration = 120`) to the real shared intelligence engine + isolated demo sandbox (rate-limited, session-scoped, cached fallback labeled clearly).
+  - Run Playwright E2E accessibility, responsive, and interaction test suite.
+- **Exit Gate**: All Playwright E2E checks pass cleanly; zero jargon on primary `/app` screen; zero fabricated claims on `/`.
+
+## Milestone 6: Live Deployment, Documentation Polish, `DECISIONS.md` & `ai-logs/`
+- **Actions**:
+  - Deploy `web/` on Vercel + containerized backend & isolated demo `mock-tools` on verified free container host (candidate: Render) + Neon free PostgreSQL; verify single live URL (`/` & `/app`), session isolation, and cold-start resilience.
+  - Write concise `<= 1 page` `DECISIONS.md` backed strictly by measured data.
+  - Export and sanitize chronological `ai-logs/` from Antigravity session records (confirming no secrets/PII).
+  - Fresh-clone verification of `docker compose up` + `eval/run_dev.py` + `eval/score.py` + live URL smoke check.
+- **Exit Gate**: Public GitHub repo, live URL, `results.json`, `DECISIONS.md`, and `ai-logs/` verified clean and submission-ready.
