@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from app.deadline import (
+    DEFAULT_BOOKING_CONFLICT_FALLBACK_RESERVE_S,
     DEFAULT_CREATE_TICKET_RESERVE_S,
     DEFAULT_CUSTOMER_LOOKUP_RESERVE_S,
     DEFAULT_SLOT_CHECK_RESERVE_S,
@@ -41,6 +42,7 @@ def test_dynamic_reservations_release_when_operations_finish() -> None:
         + DEFAULT_CREATE_TICKET_RESERVE_S
         + DEFAULT_CUSTOMER_LOOKUP_RESERVE_S
         + DEFAULT_SLOT_CHECK_RESERVE_S
+        + DEFAULT_BOOKING_CONFLICT_FALLBACK_RESERVE_S
     )
     assert budget.reserved_tail_s() == pytest.approx(initial_reserved)
     assert budget.remaining_discretionary_s() == pytest.approx(112.0 - initial_reserved)
@@ -48,11 +50,18 @@ def test_dynamic_reservations_release_when_operations_finish() -> None:
     clock.advance(2.5)
     budget.release_operation("customer_lookup")
     assert budget.remaining_discretionary_s() == pytest.approx(
-        (112.0 - 2.5) - (1.5 + DEFAULT_CREATE_TICKET_RESERVE_S + DEFAULT_SLOT_CHECK_RESERVE_S)
+        (112.0 - 2.5)
+        - (
+            1.5
+            + DEFAULT_CREATE_TICKET_RESERVE_S
+            + DEFAULT_SLOT_CHECK_RESERVE_S
+            + DEFAULT_BOOKING_CONFLICT_FALLBACK_RESERVE_S
+        )
     )
 
-    # Non-booking thread releases slot reservation immediately
+    # Non-booking thread releases slot and booking fallback reservations immediately
     budget.release_operation("slot_availability")
+    budget.release_operation("booking_conflict_fallback")
     assert budget.reserved_tail_s() == pytest.approx(1.5 + DEFAULT_CREATE_TICKET_RESERVE_S)
 
 
