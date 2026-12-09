@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+dist/
+build/
+.vercel/
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+data/*.db*
+
+# Temporary evaluation and benchmark artifacts (keep root results.json)
+eval/outputs/
+eval/reports/*.tmp
+eval/holdout_labels/
+
+# Unsanitized AI transcripts / raw logs
+.raw_transcripts/
+*.jsonl
+ai-logs/*.raw.*
+ai-logs/raw/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
