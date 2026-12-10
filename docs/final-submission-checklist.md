@@ -18,7 +18,7 @@
 | **Final README Integration** | Root `README.md` | `[x]` | Updated with GaadiDesk overview, Railway/Vercel/Neon topology, tests & evals |
 | **Landing Page (`/`) & Advisor Cockpit (`/app`)** | `web/` + `workspace/` | `[x]` *(local)* | `102/102` Python 3.12 tests, `5/5` Postgres 18.3 tests, prod webpack build, `3/3` prod Chrome E2E across 4 viewports (`0` Gemini calls; dev Playwright rerun timed out on worker shutdown) |
 | **Hosted Live Deployment (`/`, `/app`, Backend API)** | Vercel + Railway + Neon + Gemini *(Render excluded)* | `[ ]` | Codex owns live deployment & hosted acceptance testing |
-| **Public GitHub Push Before Deadline** | `https://github.com/Anant-vj/gaadidesk` (`main`) | `[x]` | Pushed cleanly & verified unauthenticated clone/API access |
+| **Public GitHub Push Before Deadline** | `https://github.com/Anant-vj/gaadidesk` (`main`) | `[ ]` | Blocked on repo creation (`gh` missing, MCP PAT `403`, Chrome DevTools inactive); local `main` clean & ready to push |
 | **Google Form Submission** | SST email + public repo URL + live URL | `[ ]` | Submit after live URL and public repo push pass every check |
 
 ---
