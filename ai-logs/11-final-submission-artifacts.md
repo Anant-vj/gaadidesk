@@ -19,27 +19,27 @@ The independent **Submission Readiness Audit**, **V2 methodological reconciliati
 ---
 
 ### 1. Updated V2 Research Artifacts (Methodological Reconciliation)
-- [v2-token-budget-analysis.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/v2-token-budget-analysis.md):
+- [v2-token-budget-analysis.md](../docs/v2-token-budget-analysis.md):
   - Reconciled accounting strictly additively as **`1x` Base Pass + Incremental Pass 2** with **zero double-counting**:
     - **Official Run 1 (`N=60`)**: `3,418.47` (`1x` Base: `3,089.83` in + `328.63` out) `+ 561.00` (Pass 2: `+510.52` in + `+50.48` out) = **`3,979.47`**.
     - **Supplemental Holdout (`N=40`)**: `3,445.70` (`1x` Base: `3,117.03` in + `328.67` out) `+ 897.38` (Pass 2: `+804.92` in + `+92.46` out) = **`4,343.08`**.
   - Explicitly clarified that `0` accounted tokens on failed `503`/timeout calls reflect `ledger.record_success` exclusion, **not** proven zero server-side processing.
   - Kept projected V2 savings non-overlapping (`-1,375 to -1,765` on `1x` Base -> `~1,680–2,070`, plus `+25 to +205` Pass 2 = **`~1,800–2,275` unvalidated theoretical tok/thread**).
-- [v2-intelligence-optimization-audit.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/v2-intelligence-optimization-audit.md) & [v2-experiment-plan.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/v2-experiment-plan.md):
+- [v2-intelligence-optimization-audit.md](../docs/v2-intelligence-optimization-audit.md) & [v2-experiment-plan.md](../docs/v2-experiment-plan.md):
   - Separated **confirmed candidate defects** (`D037` deterministic fallback miss, `D038` battery consumable FP, raw unregistered `vehicle_model_mentioned` in `hybrid.py`) from **blinded AI-reference disagreements** (`human_authored: false`, e.g., `D064` roadside emergency schema boundary).
   - Flagged that pruning `injection` / `escalation` Pass 2 triggers cannot be assumed unconditionally side-effect-
 <truncated 3982 bytes>
   3. **Commit & push Codex's M5B/M5C changes + `results.json` + docs** cleanly to the public GitHub repository.
-  4. **Deploy live hosted URL** (`/`, `/app`, backend API) per [deployment-gaadidesk.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/deployment-gaadidesk.md).
+  4. **Deploy live hosted URL** (`/`, `/app`, backend API) per [deployment-gaadidesk.md](../docs/deployment-gaadidesk.md).
   5. **Submit the Google Form** once items 1–4 are complete.
 - **Optional / Post-Reset Improvements**:
-  - Scrub non-secret Windows user paths (`C:\Users\anant`) from `ai-logs/` before public repo push.
-  - Run Official Repeated Runs 2 & 3 (`official --run 2/3`, currently quota-blocked pre-reset), human holdout annotation ([annotate_holdout.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/scripts/annotate_holdout.py), currently `0/40`), and V2 optimization after quota reset.
+  - Scrub non-secret Windows user paths (`<local-user>`) from `ai-logs/` before public repo push.
+  - Run Official Repeated Runs 2 & 3 (`official --run 2/3`, currently quota-blocked pre-reset), human holdout annotation ([annotate_holdout.py](../scripts/annotate_holdout.py), currently `0/40`), and V2 optimization after quota reset.
 
 ---
 
 ### 3. Technical Interview Defense & Sanitized Session Log
-- [technical-interview-defense.md](file:///C:/Users/anant/Deskto
+- [technical-interview-defense.md](file:///<local-user>/Deskto
 
 ...[truncated]...
 

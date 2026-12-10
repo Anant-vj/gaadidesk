@@ -5,7 +5,7 @@
 
 ### Step 1369 — Assistant Response & Actions (2026-12-09T21:53:53Z)
 
-Completed the read-only **V2 Intelligence & Token Efficiency Optimization Audit** on frozen candidate `8d9239a0f25a6b0eefa4b295196298928f6e1a9c` (`HEAD` preserved at `62af3cf`, zero live LLM calls made, zero code/prompt/Codex files modified). Full technical artifacts are in [v2-intelligence-optimization-audit.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/v2-intelligence-optimization-audit.md), [v2-token-budget-analysis.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/v2-token-budget-analysis.md), and [v2-experiment-plan.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/v2-experiment-plan.md).
+Completed the read-only **V2 Intelligence & Token Efficiency Optimization Audit** on frozen candidate `8d9239a0f25a6b0eefa4b295196298928f6e1a9c` (`HEAD` preserved at `62af3cf`, zero live LLM calls made, zero code/prompt/Codex files modified). Full technical artifacts are in [v2-intelligence-optimization-audit.md](../docs/v2-intelligence-optimization-audit.md), [v2-token-budget-analysis.md](../docs/v2-token-budget-analysis.md), and [v2-experiment-plan.md](../docs/v2-experiment-plan.md).
 
 ---
 
@@ -22,10 +22,10 @@ Completed the read-only **V2 Intelligence & Token Efficiency Optimization Audit*
 <truncated 8935 bytes>
 .py`, `agent/app/pipeline/{preprocess,identity,injection,fallback,hybrid,policy,reply,engine}.py`, `workspace/api.py`, and `agent/tests/`.
 - **Files Created (4 Audit/Log Artifacts Only)**:
-  - [v2-intelligence-optimization-audit.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/v2-intelligence-optimization-audit.md)
-  - [v2-token-budget-analysis.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/v2-token-budget-analysis.md)
-  - [v2-experiment-plan.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/v2-experiment-plan.md)
-  - [09-v2-optimization-audit.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/ai-logs/09-v2-optimization-audit.md) (`23` sanitized entries, `0` secrets)
+  - [v2-intelligence-optimization-audit.md](../docs/v2-intelligence-optimization-audit.md)
+  - [v2-token-budget-analysis.md](../docs/v2-token-budget-analysis.md)
+  - [v2-experiment-plan.md](../docs/v2-experiment-plan.md)
+  - [09-v2-optimization-audit.md](../ai-logs/09-v2-optimization-audit.md) (`23` sanitized entries, `0` secrets)
 - **Git & Integrity Checks**:
   - `HEAD` preserved at `62af3cf`; none of Codex's files (`web/`, `workspace/`, `scripts/*`, shared `docs/*`) or frozen V1 c
 

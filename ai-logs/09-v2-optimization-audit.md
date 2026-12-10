@@ -10,12 +10,12 @@
 
 Completed the **blinded, AI-annotated supplemental holdout evaluation (`holdout_ai_ref_01`)** on `dev/unlabelled/threads/` (`D061`–`D100`) against frozen candidate `8d9239a0f25a6b0eefa4b295196298928f6e1a9c`.
 
-> **Methodological Disclosure**: These results measure agreement between the frozen `gemini-3.5-flash-lite` candidate and **blinded AI-generated reference annotations** (`human_authored: false`). They are **not** independently verified human ground truth, **not** Trackaroo hidden-test performance, and do **not** replace or modify root [results.json](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/results.json) or Official Run 1 ([official_run_01.json](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/eval/reports/official_run_01.json)).
+> **Methodological Disclosure**: These results measure agreement between the frozen `gemini-3.5-flash-lite` candidate and **blinded AI-generated reference annotations** (`human_authored: false`). They are **not** independently verified human ground truth, **not** Trackaroo hidden-test performance, and do **not** replace or modify root [results.json](../results.json) or Official Run 1 ([official_run_01.json](../eval/reports/official_run_01.json)).
 
 ---
 
 ### 1. Annotation Methodology, Independence & Integrity
-- **Separate AI Reference Workflow**: Implemented in [scripts/ai_holdout_reference.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/scripts/ai_holdout_reference.py) and stored separately under gitignored `eval/ai_reference_labels/`. The human-only workflow ([annotate_holdout.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/scripts/annotate_holdout.py) and `eval/holdout_labels/`) remains completely untouched at `0/40` with no human seal.
+- **Separate AI Reference Workflow**: Implemented in [scripts/ai_holdout_reference.py](../scripts/ai_holdout_reference.py) and stored separately under gitignored `eval/ai_reference_labels/`. The human-only workflow ([annotate_holdout.py](../scripts/annotate_holdout.py) and `eval/holdout_labels/`) remains completely untouched at `0/40` with no human seal.
 - **Model & Zero-Quota Isolation**:
   - **Pass 1 (`4` sequential 10-thread batches `D061`–`D100`)**: Delegated to fresh read-only Antigravity subagents (`Model: pro`, distinct from `gemini-3.5-flash-lite`) carrying cumulative consumed slot counts forward across batches and consuming **`0`** requests from `.env` `GEMINI_API_KEY`.
   - **Pass 2 (`13` ambiguous/edge threads)**: Delegated to an independent fresh Antigravity subagent (`Model: pro`) auditing `D062, D064, D066, D068, D078, D079, D082, D086, D090, D091, D094, D095, D100` prior to sealing without candidate predictions.
@@ -28,7 +28,7 @@ us_query` vs `complaint`), and `D099` (`status_query` vs `payment_query`).
 
 ### 5. Files Created/Modified, Git Status & Session Log
 - **Committed (`62af3cf` on `main`) — exclusively supplemental evaluation files**:
-  - [.gitignore](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/.gitignore) *(ignored `eval/ai_reference_labels/`)*
+  - [.gitignore](../.gitignore) *(ignored `eval/ai_reference_labels/`)*
   - [scripts/ai_holdout_reference.py](file:///C
 
 ...[truncated]...
@@ -69,11 +69,11 @@ Understood. Stopping all further development activity with commit `62af3cf` and 
 ### Preserved State & Documented Findings
 
 1. **Preserved Artifacts (Zero Post-Holdout Edits or Extra Inference)**:
-   - **Supplemental Commit**: `62af3cf` (`HEAD`) containing [holdout_ai_ref_01.json](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/eval/reports/holdout_ai_ref_01.json), [supplemental-ai-holdout.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/supplemental-ai-holdout.md), [08-supplemental-ai-holdout.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/ai-logs/08-supplemental-ai-holdout.md), [ai_holdout_reference.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/scripts/ai_holdout_reference.py), [run_supplemental_ai_holdout.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/scripts/run_supplemental_ai_holdout.py), and [.gitignore](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/.gitignore).
+   - **Supplemental Commit**: `62af3cf` (`HEAD`) containing [holdout_ai_ref_01.json](../eval/reports/holdout_ai_ref_01.json), [supplemental-ai-holdout.md](../docs/supplemental-ai-holdout.md), [08-supplemental-ai-holdout.md](../ai-logs/08-supplemental-ai-holdout.md), [ai_holdout_reference.py](../scripts/ai_holdout_reference.py), [run_supplemental_ai_holdout.py](../scripts/run_supplemental_ai_holdout.py), and [.gitignore](../.gitignore).
    - **Sealed AI Reference Set & Authoritative Run State**: Unmodified under `eval/ai_reference_labels/` (`ai_seal.manifest` `65d6be1454b484d00ee46dc39b0995177e225f17926888875eb8f4e9a2279355`) and `eval/outputs/holdout_ai_ref_01/` (`40` committed tickets, `ticket_state.json`, `supplemental.json`, `official_score.json`, logs).
-   - **Official Baseline Intact**: Frozen candidate `8d9239a0f25a6b0eefa4b295196298928f6e1a9c`, [results.json](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/results.json) (`0fb6ffe46a62dc1026211bd42bf5100ca3be989724668b764805a48a7c717532`), and [official_run_01.json](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/eval/reports/official_run_01.json) remain byte-identical.
+   - **Official Baseline Intact**: Frozen candidate `8d9239a0f25a6b0eefa4b295196298928f6e1a9c`, [results.json](../results.json) (`0fb6ffe46a62dc1026211bd42bf5100ca3be989724668b764805a48a7c717532`), and [official_run_01.json](../eval/reports/official_run_01.json) remain byte-identical.
 
-2. **Explicitly Documented Methodological & Performance Findings** *(in [supplemental-ai-holdout.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/supplemental-ai-holdout.md) and [holdout_ai_ref_01.json](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/eval/reports/holdout_ai_ref_01.json))*:
+2. **Explicitly Documented Methodological & Performance Findings** *(in [supplemental-ai-holdout.md](../docs/supplemental-ai-holdout.md) and [holdout_ai_ref_01.json](../eval/reports/holdout_ai_ref_01.json))*:
    - **AI-Reference Scope**: Explicitly identified as agreement against **blinded AI-generated reference annotations** (`human_authored: false`), not human-verified ground truth or Trackaroo hidden-test performance.
    - **Intent Disagreement (`intent_f1 = 0.8023`)**: `5/40` intent mismatches (`87.5%` micro accuracy), disproportionately impacting 9-class unweighted macro F1 via `0/2` on `other` (`D064` roadside emergency, `D089` general workshop query, `-0.111` macro impact) alongside `D078`, `D090`, and `D099`, while `field_accuracy` measured `0.9682`.
    - **Token-Budget Overrun (`4,343.1` vs `4,000` target)**: Average accounted tokens reached `4,343.075` (`+343.1` above `4,000`; `+363.6` above Official Run 1's `3,979.47`) driven by `10` selective Pass 2 verifications and `7` retried `HTTP 503`s across longer holdout turns.
@@ -111,7 +111,7 @@ Do not implement changes until I explicitly approve your findings.
 
 The canonical workspace remains:
 
-C:/Users/anant/Desktop/Build Proto/Trackaroo Assignment
+<workspace-root>/
 
 Codex is actively implementing the frontend, landing page, advisor cockpit and workspace integration.
 

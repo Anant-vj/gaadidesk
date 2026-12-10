@@ -17,15 +17,15 @@ Milestone 3 architecture, provider adapters, rate pacing, bounded hybrid reasoni
 ## 1. Repository Structure & Files Added / Updated
 
 - **Unified LLM Package (`agent/app/llm/`)**:
-  - [schema.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/agent/app/llm/schema.py): `LLMSemanticExtraction`, `LLMDateTransition`, `LLMEvidenceRef`, and `build_inlined_strict_json_schema()` (dereferences Pydantic `$defs`/`$ref` nodes, sets `additionalProperties: false`, marks fields required).
-  - [prompts.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/agent/app/llm/prompts.py): Compact prefix-cache-friendly `SYSTEM_PROMPT`, pattern-only few-shot examples, and `build_semantic_prompts()` wrapping untrusted conversation text in per-request nonce delimiters with `thread.now` calendar and minimal authorized CRM context.
-  - [pacer.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/agent/app/llm/pacer.py): `ProviderRatePacer` enforcing sliding-window RPM/TPM limits, `asyncio.Semaphore` bounded concurrency, `parse_reset_duration_s()` (seconds and Go durations like `1m30s`, `450ms`), and `DailyQuotaExhaustedError` detection when daily exhaustion headers or `>180 s` resets appear.
-  - [adapter.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/agent/app/llm/adapter.py): `UnifiedLLMAdapter` supporting `gemini` (`x-goog-api-key` header, `responseJsonSchema`, bounded `thinkingConfig`), `gr
+  - [schema.py](../agent/app/llm/schema.py): `LLMSemanticExtraction`, `LLMDateTransition`, `LLMEvidenceRef`, and `build_inlined_strict_json_schema()` (dereferences Pydantic `$defs`/`$ref` nodes, sets `additionalProperties: false`, marks fields required).
+  - [prompts.py](../agent/app/llm/prompts.py): Compact prefix-cache-friendly `SYSTEM_PROMPT`, pattern-only few-shot examples, and `build_semantic_prompts()` wrapping untrusted conversation text in per-request nonce delimiters with `thread.now` calendar and minimal authorized CRM context.
+  - [pacer.py](../agent/app/llm/pacer.py): `ProviderRatePacer` enforcing sliding-window RPM/TPM limits, `asyncio.Semaphore` bounded concurrency, `parse_reset_duration_s()` (seconds and Go durations like `1m30s`, `450ms`), and `DailyQuotaExhaustedError` detection when daily exhaustion headers or `>180 s` resets appear.
+  - [adapter.py](../agent/app/llm/adapter.py): `UnifiedLLMAdapter` supporting `gemini` (`x-goog-api-key` header, `responseJsonSchema`, bounded `thinkingConfig`), `gr
 <truncated 6741 bytes>
 set Integrity & Git Status
 
-- **Blind Holdout Integrity**: Verified all `40/40` `dev/unlabelled/threads/` files against SHA-256 hashes in [dataset-partition.json](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/dataset-partition.json) (`HOLDOUT_COUNT=40`, `HOLDOUT_MISMATCHES=0`, `0` files inspected).
-- **Secret Hygiene Scan**: Regex scan across repository files (excluding `.venv/`, `.git/`, `.pytest_cache/`) matched `0` real keys (only 2 synthetic fixture strings in [test_config_and_logging.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/agent/tests/unit/test_config_and_logging.py#L63-L69)).
+- **Blind Holdout Integrity**: Verified all `40/40` `dev/unlabelled/threads/` files against SHA-256 hashes in [dataset-partition.json](../docs/dataset-partition.json) (`HOLDOUT_COUNT=40`, `HOLDOUT_MISMATCHES=0`, `0` files inspected).
+- **Secret Hygiene Scan**: Regex scan across repository files (excluding `.venv/`, `.git/`, `.pytest_cache/`) matched `0` real keys (only 2 synthetic fixture strings in [test_config_and_logging.py](../agent/tests/unit/test_config_and_logging.py#L63-L69)).
 - **Scoped Git Commits (`main`, clean working tree)**:
   - `e165998`: `feat(llm): add multi-provider adapter, strict schema, pacer, and verifier`
   - `799c5ab`: `feat(pipeline): wire bounded hybrid LLM intelligence, reply composer, and tune harness`

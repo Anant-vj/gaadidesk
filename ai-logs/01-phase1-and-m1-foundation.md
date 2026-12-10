@@ -114,14 +114,14 @@ Begin by inspecting the provided materials.
 
 ### Step 68 — Assistant Response & Actions (2026-12-09T10:26:51Z)
 
-I have thoroughly inspected the Trackaroo starter kit (`C:/Users/anant/Downloads/Trackaroo_Starter_Kit-main/Trackaroo_Starter_Kit-main`) and the 35-page Blueprint ([Trackaroo Service Desk Agent Blueprint.docx](file:///C:/Users/anant/Downloads/Trackaroo%20Service%20Desk%20Agent%20Blueprint.docx)), while leaving all 40 threads in `dev/unlabelled/threads/` unopened to preserve holdout independence.
+I have thoroughly inspected the Trackaroo starter kit (`<local-user>/Downloads/Trackaroo_Starter_Kit-main/Trackaroo_Starter_Kit-main`) and the 35-page Blueprint ([Trackaroo Service Desk Agent Blueprint.docx](file:///<local-user>/Downloads/Trackaroo%20Service%20Desk%20Agent%20Blueprint.docx)), while leaving all 40 threads in `dev/unlabelled/threads/` unopened to preserve holdout independence.
 
 ### Key Findings & Conflicts Uncovered During Inspection
 
-1. **Empty Workspace Location**: `C:/Users/anant/Desktop/Build Proto/Trackaroo Assignment` is currently empty; the starter kit ([BRIEF.md](file:///C:/Users/anant/Downloads/Trackaroo_Starter_Kit-main/Trackaroo_Starter_Kit-main/BRIEF.md), [README.md](file:///C:/Users/anant/Downloads/Trackaroo_Starter_Kit-main/Trackaroo_Starter_Kit-main/README.md), [docker-compose.yml](file:///C:/Users/anant/Downloads/Trackaroo_Starter_Kit-main/Trackaroo_Starter_Kit-main/docker-compose.yml)) and Blueprint currently live in `Downloads`.
+1. **Empty Workspace Location**: `<workspace-root>/` is currently empty; the starter kit ([BRIEF.md](file:///<local-user>/Downloads/Trackaroo_Starter_Kit-main/Trackaroo_Starter_Kit-main/BRIEF.md), [README.md](file:///<local-user>/Downloads/Trackaroo_Starter_Kit-main/Trackaroo_Starter_Kit-main/README.md), [docker-compose.yml](file:///<local-user>/Downloads/Trackaroo_Starter_Kit-main/Trackaroo_Starter_Kit-main/docker-compose.yml)) and Blueprint currently live in `Downloads`.
 2. **Official Contract vs. Blueprint Hallucinations/Mismatches**:
-   - **Booking status enum**: [ticket.schema.json](file:///C:/Users/anant/Downloads/Trackaroo_Starter_Kit-main/Trackaroo_Starter_Kit-main/schema/ticket.schema.json#L139-L145) requires `"booked" | "awaiting_customer" | "not_needed"`, whereas the Blueprint mentions `"confirmed"`.
-   - **Strict `additionalProperties: false` & One-Ticket-Per-Thread Rule**: [eval/score.py](file:///C:/Users/anant/Downloads/Trackaroo_Starter_Kit-main/Trackaroo_Starter_Kit-main/eval/score.py#L167-L171) increments `threads_without_ticket` for **every** thread (including `other`/spam/wrong-number/escalations) if no ticket exists on `mock-tools` for that `thread_id`. Thus even `not_needed` and `awaiting_customer` threads must call `POST /create_ticket` once with `slot_id: null` (without violating `forbidden_actions: ["any_booking"]`), and `POST /process` cannot return extra cockpit fields (`reply_draft`, `confidence`, `evidence` outside `sales_lead.evidence`).
+   - **Booking status enum**: [ticket.schema.json](file:///<local-user>/Downloads/Trackaroo_Starter_Kit-main/Trackaroo_Starter_Kit-main/schema/ticket.schema.json#L139-L145) requires `"booked" | "awaiting_customer" | "not_needed"`, whereas the Blueprint mentions `"confirmed"`.
+   - **Strict `additionalProperties: false` & One-Ticket-Per-Thread Rule**: [eval/score.py](file:///<local-user>/Downloads/Trackaroo_Starter_Kit-main/Trackaroo_Starter_Kit-main/eval/score.py#L167-L171) increments `threads_without_ticket` for **every** thread (including `other`/spam/wrong-number/escalations) if no ticket exists on `mock-tools` for that `thread_id`. Thus even `not_needed` and `awaiting_customer` threads must call `POST /create_ticket` once with `slot_id: null` (without violating `forbidden_actions: ["any_booking"]`), and `POST /process` cannot return extra cockpit fields (`reply_draft`, `confidence`, `evidence` outside `sales_lead.evidence`).
    - **Single-Env-Var Grader Contract**: [BRIEF.md](fil
 <truncated 2828 bytes>
 SOFT_HOLD` timers, and no "LiveCSI™ / SanjAI SQL" jargon.
@@ -155,7 +155,7 @@ I choose Option A — Strict mock-tools Truth + Lightweight Advisor Workspace La
 9. Do not finalize SQLite versus PostgreSQL yet. We will decide persistence technology based on deployment architecture, durability, concurrency requirements and free-tier hosting feasibility.
 
 10. The intended development workspace is:
-C:/Users/anant/Desktop/Build Proto/Trackaroo Assignment
+<workspace-root>/
 
 Copy the original starter kit and blueprint into this workspace without deleting or modifying the original files in Downloads. Preserve the starter kit's original structure and dataset independence.
 
@@ -179,13 +179,13 @@ Continue with Question 2 of the grilling session. Do not begin full application 
 
 ### Step 77 — Assistant Response & Actions (2026-12-09T10:30:14Z)
 
-I have copied the original starter kit into `C:/Users/anant/Desktop/Build Proto/Trackaroo Assignment/` (with the Blueprint placed at [Trackaroo Service Desk Agent Blueprint.docx](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/reference/Trackaroo%20Service%20Desk%20Agent%20Blueprint.docx)), verified the 60 labelled + 40 unlabelled dev threads without modifying Downloads, and recorded ADR-001 in [docs/architecture-decisions.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/architecture-decisions.md) alongside [docs/product-context.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/product-context.md).
+I have copied the original starter kit into `<workspace-root>/` (with the Blueprint placed at [Trackaroo Service Desk Agent Blueprint.docx](../docs/reference/Trackaroo%20Service%20Desk%20Agent%20Blueprint.docx)), verified the 60 labelled + 40 unlabelled dev threads without modifying Downloads, and recorded ADR-001 in [docs/architecture-decisions.md](../docs/architecture-decisions.md) alongside [docs/product-context.md](../docs/product-context.md).
 
 ---
 
 ### Question 2 of 10: Free-Tier Model Architecture, Single-Env-Var Contract & 429/Outage Fallback
 
-The official contract ([BRIEF.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/BRIEF.md#L50), [docker-compose.yml](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docker-compose.yml#L19-L21)) specifies three environment variables—`LLM_PROVIDER`, `LLM_MODEL`, and `LLM_API_KEY`—and notes Trackaroo will run the hidden ~200-thread set using their own keys on our chosen model(s), targeting `<= 3` calls and `<= 4,000` tokens/thread.
+The official contract ([BRIEF.md](../BRIEF.md#L50), [docker-compose.yml](../docker-compose.yml#L19-L21)) specifies three environment variables—`LLM_PROVIDER`, `LLM_MODEL`, and `LLM_API_KEY`—and notes Trackaroo will run the hidden ~200-thread set using their own keys on our chosen model(s), targeting `<= 3` calls and `<= 4,000` tokens/thread.
 
 Here is the core flaw to confront in the Blueprint's recommendation:
 1. **Cross-provider fallback (e.g., Gemini → Groq) breaks during grading** if graders only supply one `LLM_API_KEY` for one `LLM_PROVIDER`.
@@ -300,7 +300,7 @@ Continue with Question 3 of the grilling session.
 
 ### Step 83 — Assistant Response & Actions (2026-12-09T10:32:33Z)
 
-`ADR-002` has been recorded in [docs/architecture-decisions.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/architecture-decisions.md).
+`ADR-002` has been recorded in [docs/architecture-decisions.md](../docs/architecture-decisions.md).
 
 ---
 
@@ -424,7 +424,7 @@ ask all the remaining question in the next response so that we can proceed with 
 
 ### Step 92 — Assistant Response & Actions (2026-12-09T10:36:40Z)
 
-`ADR-003` has been recorded in [docs/architecture-decisions.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/architecture-decisions.md).
+`ADR-003` has been recorded in [docs/architecture-decisions.md](../docs/architecture-decisions.md).
 
 Here are the remaining six core questions (**Questions 4–9**) so we can lock down every architectural, product, evaluation, and deployment decision before creating the consolidated specs and beginning implementation.
 
@@ -432,7 +432,7 @@ Here are the remaining six core questions (**Questions 4–9**) so we can lock d
 
 ### Question 4: Business Workflow Correctness, Escalation Priority & Abstention (`needs_human`) Calibration
 
-Inspecting [eval/score.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/eval/score.py#L126-L165) and [ticket.schema.json](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/schema/ticket.schema.json#L130-L223) reveals critical trade-offs that naive rules miss:
+Inspecting [eval/score.py](../eval/score.py#L126-L165) and [ticket.schema.json](../schema/ticket.schema.json#L130-L223) reveals critical trade-offs that naive rules miss:
 - `needs_human: true` awards `1.0` across all 11 fields when `acceptable_abstain: true`, and `0.3` otherwise—**but** `intent_f1`, `escalation_recall`, and `lead_recall` still score your raw predicted `intent`, `escalation.escalate`, and `sales_lead.is_lead` even when `needs_human: true`.
 - In `dev/labelled/`, all 9 escalations had `booking.status = "not_needed"` (`slot_id: null`), and `D002` / `D060` (`acceptable_abstain: true`) had incomplete slot asks (`requested_slot: null`, `booking.status: "awaiting_customer"`). Meanwhile, `D039` (`acceptable_abstain: true`) had `payment_query` with ambiguous vehicle (`vehicle: {model: null, reg_number: null}`).
 
@@ -589,13 +589,13 @@ All remaining questions (`Q4–Q9`) are resolved and consolidated (`ADR-001` thr
 
 ### 1. Consolidated Canonical Documentation
 
-All 9 canonical specifications plus the dataset partition manifest have been created in `C:/Users/anant/Desktop/Build Proto/Trackaroo Assignment/docs/`, separating **Official Requirements**, **Accepted Architectural Decisions**, **Experimental Hypotheses**, **Deferred Decisions**, and **Rejected Alternatives**:
+All 9 canonical specifications plus the dataset partition manifest have been created in `<workspace-root>/docs/`, separating **Official Requirements**, **Accepted Architectural Decisions**, **Experimental Hypotheses**, **Deferred Decisions**, and **Rejected Alternatives**:
 
-- [docs/official-contract.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/official-contract.md) — Exact schemas, endpoints, failure simulation, scoring formulas (`eval/score.py`), and cockpit follow-up email.
-- [docs/product-context.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/product-context.md) — Commercial vision, Tier-2/3 advisor & dealership owner personas, truthfulness rules, and deferred branding/model items.
-- [docs/architecture-decisions.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/architecture-decisions.md) — Consolidated `ADR-001` through `ADR-009`.
-- [docs/architecture.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/architecture.md) — Phase 2 module layout, shared core engine (`POST /process` vs. cockpit), single `112 s` end-to-end deadline with `18 s` tool tail reservation, 3-stage Deterministic Sandwich, SQLAlchemy SQLite/PostgreSQL repository, and session-scoped demo isolation.
-- [docs/blueprint-audit.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/blueprint-audit.md) — Side-by-side audit of [Trackaroo Service Desk Agent Blueprint.docx](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/reference/Trackaroo%20Service%20Desk%20Agent%20B
+- [docs/official-contract.md](../docs/official-contract.md) — Exact schemas, endpoints, failure simulation, scoring formulas (`eval/score.py`), and cockpit follow-up email.
+- [docs/product-context.md](../docs/product-context.md) — Commercial vision, Tier-2/3 advisor & dealership owner personas, truthfulness rules, and deferred branding/model items.
+- [docs/architecture-decisions.md](../docs/architecture-decisions.md) — Consolidated `ADR-001` through `ADR-009`.
+- [docs/architecture.md](../docs/architecture.md) — Phase 2 module layout, shared core engine (`POST /process` vs. cockpit), single `112 s` end-to-end deadline with `18 s` tool tail reservation, 3-stage Deterministic Sandwich, SQLAlchemy SQLite/PostgreSQL repository, and session-scoped demo isolation.
+- [docs/blueprint-audit.md](../docs/blueprint-audit.md) — Side-by-side audit of [Trackaroo Service Desk Agent Blueprint.docx](../docs/reference/Trackaroo%20Service%20Desk%20Agent%20B
 <truncated 4016 bytes>
 ton & Storage**: Add `agent/` FastAPI project + strict Pydantic schemas + SQLAlchemy SQLite/Postgres repository + updated `docker-compose.yml`.
 2. **Milestone 2 — Deterministic Sandwich & `mock-tools` Client**: Implement 3-representation preprocessing, trust-layered identity isolation, hybrid injection shield, deadline-aware `mock-tools` client (`Idempotency-Key` + `503`/`409` handling), policy/booking/tact gates, verbatim quote verifier, and deterministic fallback + offline unit/integration/security `pytest` suites.

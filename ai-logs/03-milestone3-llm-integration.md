@@ -20,8 +20,8 @@ Milestone 2 (**Deterministic Processing Engine, Business Policy Enforcement, and
 ---
 
 ### 2. Actual Implementation & Repository Structure
-- **Tools**: [agent/app/tools/mock_tools.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/agent/app/tools/mock_tools.py), [agent/app/tools/interface.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/agent/app/tools/interface.py), [agent/app/tools/__init__.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/agent/app/tools/__init__.py)
-- **Pipeline**: [preprocess.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/agent/app/pipeline/preprocess.py), [identity.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/agent/app/pipe
+- **Tools**: [agent/app/tools/mock_tools.py](../agent/app/tools/mock_tools.py), [agent/app/tools/interface.py](../agent/app/tools/interface.py), [agent/app/tools/__init__.py](../agent/app/tools/__init__.py)
+- **Pipeline**: [preprocess.py](../agent/app/pipeline/preprocess.py), [identity.py](../agent/app/pipe
 <truncated 12920 bytes>
  (`lead_recall: 0.700`), implicit vehicle issue categories (`0.730`), conversational urgency nuance (`0.755`), and subtle sarcasm/frustration boundary nuances not covered by deterministic lexical cues.
 - **Note**: These reflect intentional design limits of the deterministic fallback (ADR-002/ADR-003), to be resolved by Milestone 3's bounded LLM layer rather than brittle regex expansion.

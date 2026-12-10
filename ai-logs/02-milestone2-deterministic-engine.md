@@ -14,7 +14,7 @@ Milestone 1 (**Engineering Foundation, Strict Contracts, and Workspace Persisten
 
 ### 1. Executive Summary
 - Established the clean Git repository on `main` (`a3edcfc` starter-kit baseline + `e31fb6c` Phase 1/refinement docs), `.gitignore`, and `.env.example`.
-- Incorporated dynamic deadline-reservation refinements into [docs/architecture.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/architecture.md) and [docs/architecture-decisions.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/architecture-decisions.md) (`34.0 s` dynamic `create_ticket` tail reserve, releasing completed/skipped operation reserves immediately so fast requests never stall).
+- Incorporated dynamic deadline-reservation refinements into [docs/architecture.md](../docs/architecture.md) and [docs/architecture-decisions.md](../docs/architecture-decisions.md) (`34.0 s` dynamic `create_ticket` tail reserve, releasing completed/skipped operation reserves immediately so fast requests never stall).
 - Built the FastAPI `agent/` backend foundation with strict `ThreadInput` / `TicketOutput` Pydantic v2 models separated from internal `AdvisorMetadata` / `EngineResult` models, monotonic `DeadlineBudget`, SQLite/PostgreSQL SQLAlchemy 2.0 + Alembic workspace persistence (completely decoupled from stateless `POST /process`), and honest HTTP `501` behavior on `POST /process`.
 - Verified `41/41` Milestone 1 tests (`contract/`, `unit/`, `persistence/`) and `19/19` original `mock-tools` tests inside an isolated `.venv`, plus a live loopback `uvicorn` process smoke check. Docker image pulling (`python:3.12-slim`) is currently blocked by an intercepting local proxy TLS certificate error (`x509: certificate signed by unknown authority`).
 

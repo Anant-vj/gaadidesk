@@ -24,7 +24,7 @@ All checks ran against locally configured free-tier `.env` credentials (`GEMINI_
   - `openai/gpt-oss-20b`: Live headers confirmed **`1,000 RPD`**, **`8,000 TPM`**, and shared/tight `~200,000 TPD` envelope (one `40`-thread run c
 <truncated 16254 bytes>
 74091e0704444`
-  - [engine.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/agent/app/pipeline/engine.py): `9c3c5f1aa3f6fe00`
+  - [engine.py](../agent/app/pipeline/engine.py): `9c3c5f1aa3f6fe00`
 
 ---
 
@@ -34,7 +34,7 @@ All checks ran against locally configured free-tier `.env` credentials (`GEMINI_
   - `4d61bbb` — `test,eval: add M3B pacer/hybrid/config tests, tune harness guards, and dev_tune_40 benchmark reports`
   - `42eccd8` — `docs: finalize Milestone 3B model selection, freeze hashes, and project status`
   - `8d9239a` — `docs(ai-logs): export sanitized Milestone 3B live calibration session log`
-- Exported sanitized `222`-entry chronological transcript to [04-milestone3b-live-calibration.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/ai-logs/04-milestone3b-live-calibration.md) (`0` sec
+- Exported sanitized `222`-entry chronological transcript to [04-milestone3b-live-calibration.md](../ai-logs/04-milestone3b-live-calibration.md) (`0` sec
 
 ...[truncated]...
 
@@ -56,7 +56,7 @@ Do not interfere with Codex's ongoing development.
 
 The existing project directory remains:
 
-C:/Users/anant/Desktop/Build Proto/Trackaroo Assignment
+<workspace-root>/
 
 Read the following updated files:
 
@@ -175,10 +175,10 @@ Independent holdout evaluation is **blocked waiting on human annotation and seal
 |---|---|
 | **Frozen Candidate (`HEAD`)** | Confirmed at `8d9239a0f25a6b0eefa4b295196298928f6e1a9c` |
 | **Frozen Git Archive Integrity** | Exported all `191` paths via `evaluate_frozen.export_candidate()`; matches `ARCHIVE_MANIFEST_SHA256` (`1072dc2ba83aa38b9a666179e7b3d6c20096ab334a83f403b10eda56407a5274`) |
-| **Official Run 1 Preservation** | [results.json](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/results.json), [official_run_01.json](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/eval/reports/official_run_01.json), and [frozen_candidate_m4.json](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/eval/reports/frozen_candidate_m4.json) intact (`intent_f1 = 0.9681780208095998`, `field_accuracy = 0.9621212121212122`, `escalation_recall = 1.0`, `avg_llm_calls = 1.7`, `avg_tokens = 3979.4666666666667`) |
-| **Holdout Input Integrity** | `annotate_holdout.py verify-threads`: **Verified `40` original holdout file hashes** against [dataset-partition.json](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/dataset-partition.json) |
+| **Official Run 1 Preservation** | [results.json](../results.json), [official_run_01.json](../eval/reports/official_run_01.json), and [frozen_candidate_m4.json](../eval/reports/frozen_candidate_m4.json) intact (`intent_f1 = 0.9681780208095998`, `field_accuracy = 0.9621212121212122`, `escalation_recall = 1.0`, `avg_llm_calls = 1.7`, `avg_tokens = 3979.4666666666667`) |
+| **Holdout Input Integrity** | `annotate_holdout.py verify-threads`: **Verified `40` original holdout file hashes** against [dataset-partition.json](../docs/dataset-partition.json) |
 | **Human Annotation Progress** | `annotate_holdout.py progress`: **`0/40` labels pass the shape check** (`40` blank templates initialized under `eval/holdout_labels/D061.json`–`D100.json`; first incomplete: `D061`; no `seal.manifest`) |
-| **Annotation & Runtime Tooling** | Audited [annotate_holdout.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/scripts/annotate_holdout.py), [evaluate_frozen.py](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/scripts/evaluate_frozen.py), [holdout_control.py](
+| **Annotation & Runtime Tooling** | Audited [annotate_holdout.py](../scripts/annotate_holdout.py), [evaluate_frozen.py](../scripts/evaluate_frozen.py), [holdout_control.py](
 <truncated 510 bytes>
 back port binding succeeded (`(50917, 50918)`); unauthenticated Gemini endpoint preflight succeeded (`GEMINI_TRANSPORT_OK=True`); `.env` contains `GEMINI_API_KEY` |
 
@@ -186,7 +186,7 @@ back port binding succeeded (`(50917, 50918)`); unauthenticated Gemini endpoint 
 
 ### 2. What Is Required From You to Unblock Holdout Execution
 
-Please complete the human-only annotation and seal workflow documented in [holdout-annotation.md](file:///C:/Users/anant/Desktop/Build%20Proto/Trackaroo%20Assignment/docs/holdout-annotation.md) from a normal PowerShell terminal at `C:\Users\anant\Desktop\Build Proto\Trackaroo Assignment`:
+Please complete the human-only annotation and seal workflow documented in [holdout-annotation.md](../docs/holdout-annotation.md) from a normal PowerShell terminal at `<workspace-root>/`:
 
 1. **Annotate all 40 threads (`D061`–`D100`)**:
    ```powershell
