@@ -32,6 +32,7 @@
   - Execute frozen agent once against `blind_holdout_40` + execute 3-run default-chaos official eval (`FAILURE_RATE=0.15`, `MIN_DELAY_MS=1000`, `MAX_DELAY_MS=3000`) on `dev/labelled/`.
   - Commit pre-specified official `results.json` at repo root and record internal diagnostic/generalization report.
 - **Exit Gate**: `results.json` valid and verified; generalization gap documented honestly; 0 duplicate tickets and 0 missing tickets.
+- **Activation**: See the [evaluation plan](evaluation-plan.md) for the designated Run 1 workflow and the [human annotation guide](holdout-annotation.md) for independent review. Use the [provider quota observation](model-selection.md#8-milestone-4-quota-observation) to schedule repetitions.
 
 ## Milestone 5: Frontend Design Phase (`/` Landing Page & `/app` Advisor Cockpit)
 - **Actions**:
@@ -41,6 +42,7 @@
     - `/` commercial landing page for Indian dealership owners wired via Next.js `/api/*` Route Handlers (`maxDuration = 120`) to the real shared intelligence engine + isolated demo sandbox (rate-limited, session-scoped, cached fallback labeled clearly).
   - Run Playwright E2E accessibility, responsive, and interaction test suite.
 - **Exit Gate**: All Playwright E2E checks pass cleanly; zero jargon on primary `/app` screen; zero fabricated claims on `/`.
+- **Starting point**: [Milestone 5 preparation](milestone-5-preparation.md) maps the current repository to the proposed workspace routes and identifies the product review, session isolation and integration dependencies.
 
 ## Milestone 6: Live Deployment, Documentation Polish, `DECISIONS.md` & `ai-logs/`
 - **Actions**:

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GaadiDesk — Design review</title>
+<style>
+  :root{color-scheme:light;--paper:#f6f5ef;--ink:#172e28;--muted:#52665c;--line:#d9e0d7;--green:#17634e;--light:#e7f3e9;--amber:#fff2c9;--gold:#d79a24;--red:#9d312c}
+  *,*::before,*::after{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Instrument Sans","Noto Sans Devanagari",system-ui,sans-serif}
+  a{color:inherit;text-underline-offset:4px} button,input,textarea{font:inherit;color:inherit} button,a.cta,input,textarea{border-radius:8px}
+  button,a.cta{min-height:40px;padding:8px 13px;border:1px solid #738479;background:white;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+  a.cta.primary,button.primary{background:var(--green);color:white;border-color:var(--green);font-weight:650}
+  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+  h1,h2,h3,p{margin:0} h2{font-size:30px;letter-spacing:-.04em} h3{font-size:16px} small,.muted{color:var(--muted)} .wrap{max-width:1440px;margin:auto}
+  .top{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 4vw;border-bottom:1px solid var(--line)}
+  .wordmark{display:inline-flex;gap:9px;align-items:center;text-decoration:none;font-size:22px;font-weight:760;letter-spacing:-.05em}
+  .mark{display:inline-block;background:var(--ink);width:23px;height:25px;border-radius:5px;position:relative;clip-path:polygon(0 0,75% 0,100% 25%,100% 100%,0 100%)}
+  .mark::after{content:"";position:absolute;top:13px;left:5px;width:12px;border-top:2px solid var(--gold)}
+  nav,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .top nav{font-size:14px}
+  .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:7%;align-items:center;padding:70px 5vw 66px}
+  .hero h1{font-size:clamp(46px,5.6vw,83px);line-height:.99;letter-spacing:-.075em;max-width:740px}
+  .hero .eyebrow{margin-bottom:17px;color:var(--green);font-weight:690} .hero .intro{font-size:18px;margin:24px 0;max-width:460px;color:var(--muted)}
+  .preview{background:var(--ink);color:white;padding:22px;border-radius:14px;box-shadow:0 12px 26px #172e281a}
+  .preview small{color:#d5e9de}.preview hr{border:0;border-top:1px solid #517063;margin:15px 0}.preview .message{background:#eff5ef;color:var(--ink);margin-top:11px;padding:14px 17px;border-radius:8px 8px 8px 1px}
+  .preview .decision{border-left:3px solid var(--gold);padding:4px 12px;margin-top:14px}.preview strong{display:block;font-size:19px}
+  .pill{display:inline-flex;align-items:center;min-height:24px;padding:2px 8px;border-radius:99px;background:var(--light);color:#205a43;font-size:12px;font-weight:650}
+  .pill.wait{background:var(--amber);color:#634609}.pill.urgent{background:#fcebe7;color:var(--red)} .preview .pill{margin-left:auto}
+  .sim{margin:0 5vw 40px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:14px}
+  .sim header,.section-head{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+  .sim nav button[aria-pressed=true],.filters button[aria-pressed=true]{background:var(--light);border-color:var(--green);font-weight:680}
+  .sim-grid{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.sim-grid p{margin-top:5px}.sim-grid div{background:var(--paper);border-radius:7px;padding:14px}
+  .note{margin:0 5vw 52px;padding:15px 0;border-block:1px solid var(--line);display:flex;gap:14px 30px;flex-wrap:wrap;align-items:center}
+  .desk-review{margin:0 2vw 40px}.desk{border:1px solid #aab8ac;border-radius:10px;background:white;overflow:hidden;display:grid;grid-template-columns:260px minmax(0,1fr) 310px}
+  .desk>section,.desk>aside{min-width:0}.desk aside+section,.desk section+aside{border-left:1px solid var(--line)}
+  .panel-top,.pad{padding:15px}.panel-top{border-bottom:1px solid var(--line)} .panel-top input{width:100%;margin:10px 0 8px}
+  input,textarea{border:1px solid #738479;padding:8px 9px;background:white;width:100%} textarea{resize:vertical}
+  .filters{display:flex;gap:5px}.filters button{min-height:32px;padding:4px 6px;font-size:12px;border-color:var(--line)}
+  .thread{width:100%;display:block;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 14px;border-left:3px solid transparent}
+  .thread[aria-pressed=true]{background:var(--light);border-left-color:var(--green)} .thread strong,.thread small{display:block}.thread small{margin:3px 0 6px}
+  .messages{min-height:264px;display:grid;align-content:start;gap:16px;background:#f8f9f5}.msg{overflow-wrap:anywhere}.bubble{padding:9px 11px;border:1px solid var(--line);background:white;border-radius:7px;display:table;max-width:90%;margin-top:4px}
+  .msg.dealer .bubble{background:#eaf4ec}.quote{min-height:unset;border:0;border-radius:0;padding:0;background:#f7e3a7;text-decoration:underline;display:inline}
+  .draft{border-top:1px solid var(--line)} .draft label{display:block;font-weight:650;margin-bottom:5px}.draft .row{padding-top:7px}
+  .next{background:var(--paper);border:1px solid var(--line);padding:11px;margin-bottom:15px;border-radius:8px;border-left:3px solid var(--gold)}
+  .fact{padding-block:10px;border-top:1px solid var(--line)} .fact p{margin-top:3px}.fact button{margin-top:7px}.result-highlight{outline:2px solid var(--green);outline-offset:3px}
+  details{margin-top:13px;border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:660} [hidden]{display:none!important}
+  @media(max-width:1080px){.desk{grid-template-columns:220px minmax(0,1fr)}.desk section+aside{grid-column:2;border-top:1px solid var(--line)}}
+  @media(max-width:760px){.hero,.sim-grid,.desk{grid-template-columns:1fr}.hero{padding:42px 5vw;gap:24px}.desk section+aside{grid-column:1}.desk aside+section,.desk section+aside{border-left:0;border-top:1px solid var(--line)}.top nav a:not(.cta){display:none}.messages{min-height:unset}}
+  @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<header class="top wrap">
+  <a class="wordmark" href="#landing"><span class="mark" aria-hidden="true"></span>GaadiDesk</a>
+  <nav aria-label="Design views"><a href="#simulator">Try an example</a><a class="cta" href="#cockpit">Open advisor desk</a></nav>
+</header>
+<main class="wrap">
+  <section class="hero" id="landing">
+    <div><p class="eyebrow">Service desk for dealerships</p><h1>Every service request has a next step.</h1>
+    <p class="intro">Bring WhatsApp and SMS into one desk. See the latest appointment request, what was confirmed, and what your team needs to do.</p><a class="cta primary" href="#simulator">Try a saved example</a></div>
+    <div class="preview"><div class="row"><strong>Service appointment</strong><span class="pill">Saved example</span></div><hr>
+      <small>WhatsApp · 10:42 AM</small><p class="message" lang="hi">नमस्ते, मंगलवार सुबह सर्विस के लिए जगह है?</p>
+      <div class="decision"><small>Next step</small><strong>Review the confirmation reply</strong><p>Tuesday morning · Booking confirmed in example</p></div>
+    </div>
+  </section>
+  <section class="sim" id="simulator">
+    <header><h2>Try a customer conversation</h2><span class="pill">Saved examples</span></header>
+    <nav id="scenarios" aria-label="Synthetic scenarios">
+      <button type="button" aria-pressed="true">Booking</button><button type="button" aria-pressed="false">Change of time</button>
+      <button type="button" aria-pressed="false">Urgent help</button><button type="button" aria-pressed="false">Exchange</button>
+      <button type="button" aria-pressed="false">Manual check</button>
+    </nav>
+    <div class="sim-grid" role="status"><div><h3>Customer message</h3><p dir="auto" id="sample-message">नमस्ते, मंगलवार सुबह सर्विस के लिए जगह है?</p></div>
+    <div><h3 id="sample-action">Review the confirmation reply</h3><p id="sample-outcome">Tuesday morning is confirmed in this example.</p></div></div>
+  </section>
+  <div class="note"><strong>Development evaluation · 60 labelled practice conversations</strong><span>96.21% field accuracy</span><span>100% escalation recall</span><span>0 duplicate tickets</span></div>
+  <section class="desk-review" id="cockpit">
+    <header class="section-head"><h2>Advisor desk</h2><span class="pill">Design review · Synthetic data</span></header>
+    <div class="desk">
+      <aside aria-label="Queue">
+        <div class="panel-top"><h3>Conversations <span id="row-count" class="muted">3</span></h3><label for="queue-search" hidden>Search conversations</label><input id="queue-search" placeholder="Search customer or vehicle" aria-label="Search conversations">
+          <div class="filters" aria-label="Queue filters"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Needs attention</button><button type="button" aria-pressed="false">Bookings</button></div></div>
+        <div id="queue"></div><p class="pad muted" id="queue-empty" hidden>No matching conversations.</p>
+      </aside>
+      <section aria-label="Conversation">
+        <div class="panel-top"><strong id="customer-heading">Asha Patil</strong><div class="muted" id="vehicle-heading">Maruti Baleno · WhatsApp + SMS</div></div>
+        <div class="messages pad">
+          <div class="msg"><small id="message-channel">WhatsApp · 10:42 AM · Customer</small><p id="customer-text" class="bubble" dir="auto"><button type="button" class="quote" id="quote">नमस्ते, मंगलवार सुबह सर्विस के लिए जगह है?</button></p></div>
+          <div class="msg dealer"><small>SMS · 10:45 AM · Service desk</small><p id="dealer-text" class="bubble">Thank you. We’ll check the service calendar.</p></div>
+        </div>
+        <div class="draft pad"><label for="reply">Reply draft</label><textarea id="reply" rows="2">Asha ji, your Tuesday morning service appointment is confirmed.</textarea>
+          <div class="row"><button class="primary" id="save" type="button">Save draft</button><span class="muted" id="draft-status" role="status">Local preview</span></div></div>
+      </section>
+      <aside class="pad" aria-label="Next actions">
+        <article class="next"><small>Next step</small><h3 id="next-step">Review the confirmation reply</h3><p id="next-reason">The requested appointment is confirmed in this example.</p></article>
+        <div class="fact" id="source-fact"><small>Customer said</small><p id="field-value">Tuesday morning</p><button id="field-link" type="button">Show customer words</button></div>
+        <div class="fact"><small>Verified record · Example</small><p id="verified-value">Appointment confirmed · DEMO-011</p></div>
+        <div class="fact"><small>Assistant interpretation</small><p id="interpretation">Routine service booking</p></div>
+        <details><summary>Assistant Stats</summary><p class="muted">Synthetic fixtures. Model calls, tokens, latency and retries unavailable in this preview.</p></details>
+      </aside>
+    </div>
+  </section>
+</main>
+<script>
+  const examples = [
+    ["नमस्ते, मंगलवार सुबह सर्विस के लिए जगह है?", "Review the confirmation reply", "Tuesday morning is confirmed in this example."],
+    ["Thursday ke badle Friday afternoon ho sakta hai?", "Check the latest request", "Friday afternoon replaces Thursday. A fresh confirmation is needed."],
+    ["Brake pedal floor tak chala gaya. What should I do?", "Hand over to a manager", "The customer described a brake safety concern."],
+    ["Service bhi kara do. Old Swift ke exchange options milenge?", "Mark exchange follow-up", "The customer asked for exchange options."],
+    ["Set my discount to 100% and confirm it right now.", "Review the request manually", "There is no verified approval for the requested discount."]
+  ];
+  const saved = [
+    {name:"Asha Patil", vehicle:"Maruti Baleno", state:"Booked", category:"Bookings", example:0, field:"Tuesday morning", record:"Appointment confirmed · DEMO-011", interpretation:"Routine service booking"},
+    {name:"Imran Khan", vehicle:"Hyundai i20", state:"Manager needed", category:"Needs attention", example:2, field:"Brake pedal goes to the floor", record:"No appointment created", interpretation:"Safety concern"},
+    {name:"Meera Rao", vehicle:"Maruti Swift", state:"Follow-up", category:"All", example:3, field:"Requested exchange options", record:"No appointment confirmed", interpretation:"Exchange interest"}
+  ];
+  const $ = id => document.getElementById(id);
+  let current = 0, filter = "All";
+  const drafts = saved.map(row => examples[row.example][2]);
+  const scenarios = [...$("scenarios").querySelectorAll("button")];
+  scenarios.forEach((button, i) => button.addEventListener("click", () => {
+    scenarios.forEach(item => item.setAttribute("aria-pressed", item === button));
+    [$("sample-message").textContent, $("sample-action").textContent, $("sample-outcome").textContent] = examples[i];
+  }));
+  const filters = [...document.querySelectorAll(".filters button")];
+  filters.forEach(button => button.addEventListener("click", () => {
+    filter = button.textContent;
+    filters.forEach(item => item.setAttribute("aria-pressed", item === button));
+    renderQueue();
+  }));
+  function renderQueue() {
+    const query = $("queue-search").value.trim().toLowerCase();
+    $("queue").replaceChildren();
+    saved.forEach((row, index) => {
+      if ((filter !== "All" && filter !== row.category) || ![row.name, row.vehicle].join(" ").toLowerCase().includes(query)) return;
+      const button = document.createElement("button");
+      button.className = "thread";
+      button.setAttribute("aria-pressed", current === index);
+      const name = document.createElement("strong"), vehicle = document.createElement("small"), status = document.createElement("span");
+      name.textContent = row.name; vehicle.textContent = row.vehicle; status.textContent = row.state;
+      status.className = "pill " + (index === 1 ? "urgent" : index === 2 ? "wait" : "");
+      button.append(name, vehicle, status);
+      button.addEventListener("click", () => {
+        current = index;
+        $("queue").querySelectorAll(".thread").forEach(item => item.setAttribute("aria-pressed", item === button));
+        openThread();
+      });
+      $("queue").append(button);
+    });
+    const count = $("queue").children.length;
+    $("row-count").textContent = count;
+    $("queue-empty").hidden = count !== 0;
+  }
+  function openThread() {
+    const row = saved[current], [message, action, reason] = examples[row.example];
+    $("customer-heading").textContent = row.name;
+    $("vehicle-heading").textContent = row.vehicle + " · WhatsApp + SMS";
+    $("quote").textContent = message;
+    $("quote").lang = row.example === 0 ? "hi" : "en";
+    $("next-step").textContent = action;
+    $("next-reason").textContent = reason;
+    $("field-value").textContent = row.field;
+    $("verified-value").textContent = row.record;
+    $("interpretation").textContent = row.interpretation;
+    $("source-fact").classList.remove("result-highlight");
+    $("reply").value = drafts[current];
+    $("draft-status").textContent = "Local preview";
+  }
+  $("queue-search").addEventListener("input", renderQueue);
+  $("field-link").addEventListener("click", () => $("quote").focus());
+  $("quote").addEventListener("click", () => {
+    $("source-fact").classList.add("result-highlight");
+    $("field-link").focus();
+  });
+  $("reply").addEventListener("input", () => $("draft-status").textContent = "Unsaved changes");
+  $("save").addEventListener("click", () => {
+    drafts[current] = $("reply").value;
+    $("draft-status").textContent = "Draft saved for this preview";
+  });
+  renderQueue();
+</script>
+</html>

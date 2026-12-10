@@ -2,7 +2,7 @@
 
 > Single factual status ledger. Experiments or code tasks are marked complete **only** after execution and verification.
 
-- **Current Phase**: Phase 2 — Milestone 3B Complete (**Candidate Model Selected & Frozen at Milestone 3 Live Acceptance Gate**). Next: Milestone 4 (Blind Holdout Annotation & Official `results.json`).
+- **Current phase**: GaadiDesk Milestones 5B and 5C implemented and verified locally. Independent holdout is waiting for human annotation. Hosted acceptance remains pending.
 - **Frozen Grading Configuration**: `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-3.5-flash-lite`, `LLM_STRONG_MODEL=""` (intra-provider default), `ENABLE_SECONDARY_VERIFICATION=true`, `MOCK_TOOLS_URL=http://mock-tools:8081`.
 
 ## 1. Completed & Verified Work
@@ -29,7 +29,99 @@
 
 ## 2. Remaining Pending Work & Limitations
 
-1. **Unverified Exact AI Studio RPD Cap (`gemini-3.5-flash-lite`)**: HTTP 200 responses omit quota numeric headers. Over `243` cumulative requests/day succeeded live with zero daily caps, making ~200 threads (`~250–350` calls with transient 503 retries) likely feasible on typical ~500 RPD Flash-Lite quotas, subject to Google's dynamic per-project AI Studio cap.
+1. **Gemini quota for the evaluation project**: The last verified AI Studio limits were `15 RPM / 250,000 input TPM / 500 RPD` for `gemini-3.5-flash-lite`. The supplemental run's updated estimate is recorded in section 6. A fresh dashboard count is required before inference. The grader's quota remains unknown.
 2. **Untested Cross-Tier Groq Ablation (`gpt-oss-20b` + `strong=120b`)**: Blocked by `openai/gpt-oss-120b` reaching Groq's `200K TPD` daily cap (which independently disqualifies Groq from ~200 hidden threads).
-3. **PostgreSQL Live Runtime Verification**: Deferred until hosted container + Neon Postgres setup in Milestone 6 (repository remains SQLite-verified and Alembic-portable).
-4. **Milestones 4–6**: Blind holdout human annotation & frozen `blind_holdout_40` eval + 3-run `results.json` (Milestone 4), plain-language `/` & `/app` frontend (Milestone 5), and live deployment + `DECISIONS.md` polish (Milestone 6).
+3. **Hosted runtime**: Local SQLite and PostgreSQL 18.3 verification passed. The separate reviewer companion container and hosted cold-start behavior remain to be checked during deployment acceptance.
+4. **Remaining milestones**: Human annotation and the frozen 40-thread evaluation, platform verification for the local `/` and `/app` builds, then hosted acceptance and submission documentation. Official Run 1 remains the designated submission run. A second official run is on hold.
+
+## 3. Milestone 4 transition
+
+- **Frozen HEAD**: `8d9239a0f25a6b0eefa4b295196298928f6e1a9c`. The official runner fingerprints a Git archive of the frozen sources, evaluator, schemas, tool fixtures and pinned dependencies, and records the runtime configuration for each run.
+- **Designated official evaluation**: `official_run_01` scored all 60 exposed labelled practice threads with unseeded official chaos and verified all 60 committed tickets. Intent F1 was 0.9682, official field accuracy 0.9621, escalation recall 1.0, average model attempts 1.7 and average accounted tokens 3979.47. There were zero duplicate or missing tickets, schema errors or forbidden bookings. Root `results.json` contains the full precision values. See the [Milestone 4 evaluation report](../eval/reports/milestone-4.md).
+- **Independent holdout**: All 40 original SHA-256 hashes verified. Human-only annotation and sealing are ready via the [local guide](holdout-annotation.md).
+- **Runtime**: 78 agent and 19 original mock-tools tests passed in local Python 3.14.3 using an in-process event loop for the Windows sandbox. Milestone 3B recorded the Compose/Python 3.12 smoke test. Milestone 5 below records the later full 3.12 regression.
+- **Product preparation**: Cockpit interaction priorities, workspace API dependencies and session isolation are documented in [Milestone 5 preparation](milestone-5-preparation.md).
+
+## 4. Milestone 5A design review
+
+The signed-in Trackaroo Gemini console was checked on December 10 IST before the supplemental run. Flash Lite showed **354/500 daily requests used**, **13/15 peak RPM** and **34.91K/250K peak input TPM** for the active quota window. See section 6 for later accounted use. The 40 original input byte hashes match. Human annotation is the gating input for the independent evaluation. Official Run 1 and its root submission file passed the byte-identity check.
+
+The holdout supervisor uses the original scorer and frozen provider path. A local observer records attempts and statuses, and loopback tooling snapshots committed tool state at completed thread boundaries. Synthetic checks exercised a 429 pause, exact workload and tool checkpoint, same-credential resume, and the protected reserve. [Human runbook](holdout-annotation.md)
+
+**Ready for product review.** GaadiDesk is the recommendation. [Identity and implementation plan](product-design.md) · [Design system](design-system.md) · [Cockpit UX](cockpit-ux.md) · [Landing page](landing-page-design.md) · [Workspace API](workspace-api-contract.md) · [Session isolation](demo-isolation.md) · [Local visual review](design-review.html)
+
+The design preview uses synthetic examples and local interactions. Anchors, JavaScript and six text contrast pairs passed source checks. The managed browser blocked the original `file:` navigation. See section 5 for later review on a loopback server. Use the normal PowerShell launch path for the sealed holdout once the reviewer has validated it and quota is confirmed.
+
+### Local Git checkpoint
+
+No `.git/index.lock` or concurrent Git command was present at inspection. The repository assigns full access to the local owner, while the Codex sandbox group has read/execute access on `.git`. This explains the prior index lock creation error. Run from the repository root in normal local PowerShell. The first commit is evaluation work, including the earlier Run 1 artifacts. The second is the product design package. The scoped Git attributes preserve the two official JSON files' original line endings when staged and checked out.
+
+```powershell
+if (git diff --cached --name-only) { throw 'Review already staged changes first.' }
+git add -- .gitattributes
+if ($LASTEXITCODE -ne 0) { throw 'Official artifact attributes could not be staged.' }
+git add -- results.json eval/reports/frozen_candidate_m4.json eval/reports/milestone-4.md eval/reports/official_run_01.json ai-logs/05-milestone4-codex.md docs/evaluation-plan.md docs/holdout-annotation.md docs/model-selection.md scripts/annotate_holdout.py scripts/evaluate_frozen.py scripts/evaluation_checks.py scripts/holdout_control.py scripts/holdout_runtime.py
+if ($LASTEXITCODE -ne 0) { throw 'Evaluation staging failed.' }
+git diff --cached --check
+if ($LASTEXITCODE -ne 0) { throw 'Inspect the staged evaluation diff.' }
+git diff --cached --stat
+git commit -m "eval: preserve Run 1 and prepare independent holdout"
+if ($LASTEXITCODE -ne 0) { throw 'Evaluation commit failed.' }
+
+git add -- docs/implementation-roadmap.md docs/project-status.md docs/milestone-5-preparation.md docs/product-design.md docs/design-system.md docs/cockpit-ux.md docs/landing-page-design.md docs/workspace-api-contract.md docs/demo-isolation.md docs/design-review.html ai-logs/06-milestone5a-codex.md
+if ($LASTEXITCODE -ne 0) { throw 'Product design staging failed.' }
+git diff --cached --check
+if ($LASTEXITCODE -ne 0) { throw 'Inspect the staged product design diff.' }
+git diff --cached --stat
+git commit -m "design: document GaadiDesk product and workspace contracts"
+git status --short --branch
+```
+
+## 5. Milestones 5B and 5C
+
+- The approved GaadiDesk frontend renders the landing page, scenario simulator and advisor desk. The browser connects through a same-origin Next.js broker to a separate FastAPI workspace. Each review session owns its drafts, queue actions, synthetic tickets, and workshop capacity. The grading inputs, schema, provider settings and evaluator have no byte changes from the selected candidate.
+- A production webpack build succeeded. All three Chrome tests passed on the owner's local preview and again on an isolated production preview using the current companion on Python 3.12.13. Both routes were checked at 1366×768, 1280×720, 1440×900 and 390×844 with screenshots. Browser checks covered Hindi evidence in both directions, a draft after reload, assignment and handover, summary download, sales follow-up, queue filters, reset and saved-example fallback. Keyboard selection is included in the suite. A connection-time selection race was repaired during browser review.
+- The full local regression with the pinned runtime dependencies on Python 3.12.13 passed all 102 tests. The five companion tests also passed on disposable native PostgreSQL 18.3. They cover direct broker refusal, cross-session denial, expiry, draft and handover persistence after restart, provider degradation via an injected response, retry after a commit, and concurrent last-slot booking. The PostgreSQL process shut down after testing. Hosted cold-start verification remains in the [deployment checklist](deployment-gaadidesk.md).
+- The 40 source hashes match. Human annotation is `0/40`, beginning with `D061`. Official Run 1's root submission JSON, run summary and official score are byte-identical. GaadiDesk verification used zero Gemini requests. The parallel supplemental evaluation is accounted for separately. See the [holdout guide](holdout-annotation.md) for human review, validation and sealing.
+
+### Implementation commits
+
+The managed environment cannot create the Git index lock. After the two checkpoint commits above, run the following in the repository root using normal PowerShell. `workspace/.preview`, Next output, browser captures, npm modules and private annotation files are ignored.
+
+```powershell
+if (git diff --cached --name-only) { throw 'Review already staged changes first.' }
+git add -- web/.env.example web/.gitignore web/AGENTS.md web/e2e web/next.config.mjs web/package.json web/package-lock.json web/playwright.config.ts web/postcss.config.mjs web/src web/tsconfig.json
+if ($LASTEXITCODE -ne 0) { throw 'Frontend staging failed.' }
+git diff --cached --check
+if ($LASTEXITCODE -ne 0) { throw 'Inspect the staged frontend diff.' }
+git commit -m "feat(web): build GaadiDesk landing and advisor workflows"
+if ($LASTEXITCODE -ne 0) { throw 'Frontend commit failed.' }
+
+git add -- workspace scripts/start-gaadidesk.ps1 scripts/verify-gaadidesk-runtime.ps1 docs/deployment-gaadidesk.md ai-logs/07-milestone5bc-codex.md
+if ($LASTEXITCODE -ne 0) { throw 'Workspace staging failed.' }
+git diff --cached --check
+if ($LASTEXITCODE -ne 0) { throw 'Inspect the staged workspace diff.' }
+git commit -m "feat(workspace): persist isolated reviewer demo sessions"
+git status --short --branch
+```
+
+## 6. Blinded AI-annotated supplemental evaluation
+
+Antigravity finished `holdout_ai_ref_01` at `62af3cf` using the frozen candidate and the original scoring and tool paths. Separate Antigravity AI sessions labelled `D061`–`D100` before the candidate predictions were generated. The labels were validated and sealed before inference. A second AI pass adjudicated 13 cases. These are agreement estimates against AI-generated references. Annotators shared workspace read permissions, and no human verified the reference answers. The official labelled development set and the supplemental set differ in both cases and reference provenance, so the differences describe observed agreement under two protocols. Human evaluation requires a fresh reviewer who has seen neither the AI references nor per-thread candidate outputs or disagreements. [Supplemental report](supplemental-ai-holdout.md) · [Committed metrics](../eval/reports/holdout_ai_ref_01.json)
+
+| Metric | AI-annotated reference, 40 threads | Difference from Official Run 1 |
+| --- | ---: | ---: |
+| Intent macro F1 | 0.8023 | −0.1659 |
+| Scorer-adjusted field agreement | 0.9682 | +0.0061 |
+| Raw field agreement | 0.9659 | +0.0053 |
+| Booking agreement | 0.9500 | −0.0167 |
+| Escalation recall / precision | 1.0000 / 1.0000 | 0 / 0 |
+| Sales lead recall / precision | 1.0000 / 0.8571 | +0.0909 / −0.0519 |
+| Injection detection | 1.0000 | 0 |
+| Average Gemini attempts | 1.425 | −0.275 |
+| Average accounted tokens | 4,343.075 | +363.608 |
+| Median / p95 latency | 10.259 s / 21.497 s | −1.255 s / −12.904 s |
+
+The supplemental report records 40/40 authoritative committed tickets and 7/7 positive sales outputs with verbatim customer evidence. It reports zero duplicate or missing tickets, schema failures, forbidden bookings or execution-state mismatches. All seven transient HTTP 503s recovered, with 50 HTTP 200 responses, zero HTTP 429s and zero attempts without a response. The frozen ticket accounting recorded 156,878 prompt tokens and 16,845 completion tokens, totalling 173,723. The attempt accounting includes retries and ten successful secondary-verification calls.
+
+After the 57 observed Gemini attempts, a refreshed AI Studio dashboard on December 10 IST showed **411/500 used** for Gemini 3.5 Flash Lite, with **13/15** peak RPM and **34.91K/250K** peak input TPM. That leaves **89 requests**, of which **30 are reserved** for deployment verification and **59** are available before that reserve. Recheck the dashboard immediately before any live inference. Human label progress is still `0/40`, so the sealed human evaluation and its generalization results remain pending. No new official evaluation was started, and the frozen grading tree and Official Run 1 hashes match the originals.
