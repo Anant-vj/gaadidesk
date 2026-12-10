@@ -1,0 +1,2 @@
+/results.json -text whitespace=cr-at-eol
+/eval/reports/official_run_01.json -text whitespace=cr-at-eol

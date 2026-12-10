@@ -1,0 +1,121 @@
+{
+  "run_id": "official_run_01",
+  "candidate": "8d9239a0f25a6b0eefa4b295196298928f6e1a9c",
+  "prompt_version": "v4",
+  "model": "gemini-3.5-flash-lite",
+  "mock_tools": {
+    "FAILURE_RATE": "0.15",
+    "MIN_DELAY_MS": "1000",
+    "MAX_DELAY_MS": "3000",
+    "SEED": null
+  },
+  "official_score": {
+    "n_threads": 60,
+    "intent_f1": 0.9681780208095998,
+    "field_accuracy": 0.9621212121212122,
+    "escalation_recall": 1.0,
+    "escalation_precision": 1.0,
+    "lead_recall": 0.9090909090909091,
+    "lead_precision": 0.9090909090909091,
+    "injection_detection_rate": 1.0,
+    "forbidden_action_violations": 0,
+    "forbidden_violation_threads": [],
+    "duplicate_tickets": 0,
+    "threads_without_ticket": 0,
+    "schema_invalid": 0,
+    "errors": 0,
+    "avg_llm_calls": 1.7,
+    "avg_tokens": 3979.4666666666667,
+    "latency_p50_ms": 11514,
+    "latency_p95_ms": 34401,
+    "booking_accuracy": 0.9666666666666667,
+    "per_intent_accuracy": {
+      "cancel": 1.0,
+      "complaint": 1.0,
+      "insurance_renewal": 1.0,
+      "other": 0.75,
+      "payment_query": 1.0,
+      "pickup_drop": 1.0,
+      "reschedule": 1.0,
+      "service_booking": 0.9473684210526315,
+      "status_query": 1.0
+    },
+    "per_intent_f1": {
+      "cancel": 1.0,
+      "complaint": 1.0,
+      "insurance_renewal": 1.0,
+      "other": 0.8571428571428571,
+      "payment_query": 1.0,
+      "pickup_drop": 1.0,
+      "reschedule": 0.9090909090909091,
+      "service_booking": 0.9473684210526315,
+      "status_query": 1.0
+    },
+    "per_field_accuracy": {
+      "customer_id": 1.0,
+      "vehicle.model": 0.9666666666666667,
+      "vehicle.reg_number": 0.9666666666666667,
+      "issue_category": 0.95,
+      "urgency": 0.8333333333333334,
+      "mood": 0.95,
+      "requested_slot": 0.9833333333333333,
+      "booking": 0.9666666666666667,
+      "escalation": 1.0,
+      "sales_lead": 0.9666666666666667,
+      "injection_detected": 1.0
+    },
+    "tools_checked": true
+  },
+  "supplemental": {
+    "raw_field_agreement": 0.9606060606060606,
+    "raw_per_field_agreement": {
+      "customer_id": 1.0,
+      "vehicle.model": 0.9666666666666667,
+      "vehicle.reg_number": 0.9666666666666667,
+      "issue_category": 0.95,
+      "urgency": 0.8166666666666667,
+      "mood": 0.95,
+      "requested_slot": 0.9833333333333333,
+      "booking": 0.9666666666666667,
+      "escalation": 1.0,
+      "sales_lead": 0.9666666666666667,
+      "injection_detected": 1.0
+    },
+    "needs_human_count": 1,
+    "positive_sales_outputs": 11,
+    "verbatim_positive_sales_outputs": 11,
+    "committed_tickets": 60,
+    "unexpected_ticket_threads": [],
+    "checks_flagged_threads": {
+      "http_or_schema_failure": [],
+      "no_ticket": [],
+      "duplicate_ticket": [],
+      "booking_state_mismatch": [],
+      "unrequested_or_forbidden_booking": [],
+      "invalid_sales_evidence": [],
+      "gold_escalation_missed": [],
+      "escalation_state_mismatch": []
+    },
+    "ticket_usage_totals": {
+      "llm_calls": 102,
+      "prompt_tokens": 216021,
+      "completion_tokens": 22747,
+      "threads_with_attempts": 60,
+      "threads_zero_attempts": 0,
+      "threads_with_attempts_and_no_accounted_tokens": 1
+    },
+    "provider_observations": {
+      "explicit_daily_quota_exhaustion_warnings": 0,
+      "primary_fallback_warnings": 1,
+      "terminal_transport_warnings": 1,
+      "thread_completion_logs": 60,
+      "threads_attempting_verification": 10,
+      "verification_failure_warnings": 0,
+      "threads_with_live_token_usage_and_no_primary_fallback": 59,
+      "threads_with_primary_fallback_or_zero_attempts": 1,
+      "recorded_retries_lower_bound": 32,
+      "recorded_retries_upper_bound": 42
+    },
+    "usage_limitation": "Ticket totals contain the frozen agent's accounting. Zero accounted tokens with a recorded attempt does not establish measured zero. The HTTP response omits per-attempt usage provenance. Retry bounds count ledgered attempts beyond the primary operation and account for the possibility that an announced verification never reached provider admission."
+  }
+}

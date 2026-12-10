@@ -1,0 +1,7 @@
+{
+  "intent_f1": 0.9681780208095998,
+  "field_accuracy": 0.9621212121212122,
+  "escalation_recall": 1.0,
+  "avg_llm_calls": 1.7,
+  "avg_tokens": 3979.4666666666667
+}
