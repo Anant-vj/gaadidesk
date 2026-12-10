@@ -1,0 +1,63 @@
+# GaadiDesk deployment session
+
+December 10, 2026 IST.
+
+## Source verification
+
+- Local `main` was clean at `a8416e3eec5046612edcdf4e02c917149a88a4ec` at initial inspection. Its `origin` pointed to the requested public GaadiDesk repository.
+- Signed-out GitHub rendered the repository and displayed “This repository is empty.” A credential-free `git ls-remote --exit-code` for `refs/heads/main` returned exit code 2 with no matching ref. The user was notified that the repository owner must publish `main` before deployment can be tied to a verified remote revision.
+- A read-only diff against `8d9239a0` showed no changes to the frozen agent, mock tools, schema, official scorer, dev evaluator, or grading Compose file. Root `results.json` and the Run 1 report kept their preserved SHA-256 values.
+
+## Hosting access and preparation
+
+- Vercel redirected to sign-in. Railway displayed its Login dialog. Neon redirected to its OpenID Connect sign-in route. The available shell had no Vercel, Railway, Neon, or GitHub CLI credentials available for this task. Handed browser control to the user at Railway authentication and left the Vercel and Neon sign-in tabs available.
+- Checked official documentation for Railway Free plan, Dockerfile override, networking and idle sleeping, Vercel Git import and function duration, and Neon PostgreSQL connection configuration. Provider documentation describes plan terms. Actual account eligibility and usage require signed-in verification.
+- Reviewed the companion Dockerfile, startup migration, Next.js broker, and known release settings. The only change outside this log is `docs/deployment-gaadidesk.md`, updated to the authorized Vercel, Railway, and Neon topology with the source, quota, and acceptance gates. Antigravity can commit both files as `docs(deploy): record Railway topology and deployment preflight`.
+- The browser was handed off before provisioning. At this checkpoint there is no verified remote commit, hosted URL, hosted test result, measured resource use, or new router or database state. No credentials were recorded. No live Gemini requests, official or holdout evaluation, Git staging, commit, or push occurred in this session.
+
+## Resumed after publication
+
+- The user completed the public push. Credential-free `git ls-remote --exit-code` returned `a8416e3eec5046612edcdf4e02c917149a88a4ec` for `refs/heads/main`, matching local HEAD. The two deployment documentation files remained local for Antigravity's final handover.
+- Railway, Vercel, and Neon were authenticated when browser control returned. Railway displayed Limited Trial with a 30-day or $5 allowance. A billing-related navigation was stopped by automated review before any plan change. Railway's GitHub source picker showed that it needed an account connection. The review also stopped that connection pending scoped approval. The user approved access to `Anant-vj/gaadidesk` only.
+- Neon created the dedicated `GaadiDesk` project, `gaadidesk` database, and its production branch on Postgres 18 in AWS Singapore. The dashboard showed the Free plan. Only the Postgres service was selected. The existing Booking-System project was left untouched. Workspace tables are awaiting the Railway service's startup migration.
+- Vercel's personal Hobby import detected multiple applications in the repository root. Selected only `web`, confirmed the Next.js preset, and set `npm ci` and `npm run build -- --webpack`. The deploy request reached a fresh six-digit authenticator challenge. Handed control to the user before a build or URL could be verified. This first deploy is intended to serve the existing saved examples until the Railway broker variables are ready.
+
+## Production deployment
+
+- The user completed Vercel authentication. Vercel reported a Ready production deployment from `a8416e3eec5046612edcdf4e02c917149a88a4ec` and assigned `https://gaadidesk.vercel.app`. The `/` and `/app` routes returned HTTP 200 publicly.
+- The Railway account already listed GitHub repositories on return. The top-level repo picker selected the target without creating a project. Creating an empty project and service, then attaching only `Anant-vj/gaadidesk` on `main` in the service settings worked. No GitHub app permissions were changed. Railway showed a $5 or 30-day Trial allowance, a 2 vCPU and 1 GB plan limit, and one replica in the default Amsterdam region. No paid resources were enabled.
+- Staged the committed `/workspace/Dockerfile`, port `8011`, `/health`, the dedicated direct TLS Neon connection, a random shared broker secret, secure cookies, and provider cap zero. Railway generated `https://lucky-courage-production-23d4c482.up.railway.app` and reported the deployment successful. `/health` returned 200. An unauthenticated request to the direct workspace session route returned 404. The dedicated Neon database showed `alembic_version`, `demo_sessions`, `workspace_conversations`, and the `gaadidesk_*` tables after deployment.
+- Saved `WORKSPACE_API_URL`, `WORKSPACE_ALLOWED_ORIGIN`, and `WORKSPACE_BROKER_SECRET` at Vercel in Production, then verified the redeploy was Ready. The public broker returned 201 with a Secure, HttpOnly, SameSite=Lax session cookie. An initial pair of sessions returned distinct scoped queues. The API shell client initially rejected the numeric If-Match syntax locally. A later fresh-session test hit the service's 429 admission limit after repeated session starts. The browser presented saved examples on this restricted path. Persisted mutations and reset isolation require a follow-up after the admission window.
+- A managed Chrome Playwright run was blocked by `ERR_NETWORK_ACCESS_DENIED` on navigation. The connected browser rendered both public routes and showed the saved-example fallback while the admission limit was active. Its tabs were left available for verification.
+
+## Live inference checkpoint
+
+- AI Studio showed the existing Trackaroo project's Gemini 3.5 Flash Lite Free tier at 411/500 RPD, 13/15 peak RPM, and 34.91K/250K peak input TPM. Confirmed that the locally stored Gemini key matches the masked suffix on the existing Trackaroo key. Browser clipboard read did not return the key and automated review blocked access to Google Cloud's credential-management page. No key value was recorded and no key was created or rotated.
+- Handed the owner the prefilled Railway variable name `GAADIDESK_GEMINI_KEY` for direct secret entry. Provider cap remains zero and no Gemini inference was initiated at this checkpoint. The bounded live cases and hosted acceptance remain in progress.
+
+## Final hosted verification
+
+- The owner entered the existing Gemini key directly in Railway. Applied the staged credential and `GAADIDESK_PROVIDER_REQUEST_CAP=16` in one deployment. Railway marked deployment `a4b1311d-f65f-4153-b8fd-d5c225107c2f` active and successful. The hosted broker reported `live_enabled=true`. The deployed source revision is `a8416e3eec5046612edcdf4e02c917149a88a4ec`.
+- Submitted exactly two fresh catalog scenarios through the production Vercel broker. The live booking completed in 16.34 seconds by the polling client and the live escalation in 16.35 seconds. Both used `gemini-3.5-flash-lite` with secondary verification enabled. The booking used 1 request and 3,367 provider-reported tokens. The escalation used 2 requests and 6,454 provider-reported tokens. Both reported zero retries, for 3 requests and 9,821 tokens total. The booking's customer quote matched its original message. The escalation returned zero verbatim quote references.
+
+| Scenario | Hosted result | Authoritative Neon state | Job ID |
+| --- | --- | --- | --- |
+| Service booking | `booked` | One ticket, `GD-0001`; `GD-19-morning`, January 19, 2027, had 1 of 1 places booked | `f79d1418-9ff9-4b90-ac6b-2ece5bf54902` |
+| Safety escalation | `safety_risk`, booking `not_needed` | One open ticket, `GD-0002`, with no slot reserved | `2141d7bb-187c-4c63-bca1-9668efbc99d4` |
+
+- Read-only SQL joined each completed job to its ticket and session-scoped slot in the production Neon database. It found exactly one ticket per job and `gaadidesk_admission.requests_accounted=3`.
+- AI Studio initially showed 412/500 as usage caught up. After refresh it showed **414/500 RPD used**, **86 remaining**, **13/15 peak RPM**, and **34.91K/250K peak input TPM** for the Trackaroo project's Free Gemini 3.5 Flash Lite model. The three-request difference matched Neon and ticket telemetry. The Railway cap had 13 request units left at that checkpoint and reserves eight before admitting a live job. The application-wide cap and provider quota are separate.
+- The connected browser rendered the hosted landing and advisor desk. A prior real admission-limit response showed saved examples. This session exercised the landing's saved reschedule and edited and saved a draft in the advisor desk's fallback view. Hosted automated browser navigation in the managed shell remained blocked; the hosted API and connected browser checks were performed separately.
+
+## Session isolation and reviewer access
+
+- Two independent cookie jars each received five fixtures with distinct IDs. Session reuse returned HTTP 200 and kept the existing session. The cookie was Secure, HttpOnly, and SameSite=Lax. A saved draft survived a fresh GET in the owning session. The other session's attempt to read and edit that conversation returned 404 in both cases. The first terminal client kept its conditional write header on the next GET and saw a 412. Retesting with a fresh request wrapper and the same cookie jar cleared the header and verified the persistence check.
+- In the API run, the reset returned a broker 503 even though it committed. A separate advisor browser session saved a draft, retained it across reload, and then reset successfully. The browser displayed “Your demo session was reset” and five restored examples. A Neon read found two recently committed resets, no remaining copy of the browser session's cleared draft, one retained draft in the unrelated API session, and both live jobs still complete. The broker timeout means a reset can finish after an error reaches the client. Refresh the affected session to read the committed state.
+- The standard limits remain 20 active two-hour sessions and five new sessions per visitor in 10 minutes. A returning visitor reuses their session. A 429 appeared during earlier repeated fresh-session attempts. Normal session creation and reuse passed once the window cleared. Neon showed 12 active sessions out of 20 at the final check. This measures the current test load. The application fell back to saved examples when admission was limited. After reconnecting, adding a saved reschedule through the hosted desk also succeeded and grew its queue to six.
+- Captured the hosted landing and advisor views in the connected browser at laptop and mobile widths. The landing fit a 1366×768 laptop viewport and a 390×844 mobile viewport. The advisor desk was inspected at 1280×720 and at 390×844, including the mobile Next steps panel. Browser captures were viewed in the session. The repository's exported screenshots are from local production review.
+
+## Handoff to Antigravity
+
+- The public [landing](https://gaadidesk.vercel.app/), [advisor desk](https://gaadidesk.vercel.app/app), and [Railway health](https://lucky-courage-production-23d4c482.up.railway.app/health) returned HTTP 200 on a final unauthenticated check. The direct workspace route without broker authorization returned HTTP 404. A final credential-free remote lookup returned `a8416e3eec5046612edcdf4e02c917149a88a4ec` on `main`. Railway is on Trial, Vercel is on Hobby, and Neon is on Free. No paid plan was enabled.
+- The scoped documentation package is `README.md`, `docs/deployment-gaadidesk.md`, `docs/final-submission-checklist.md`, `docs/project-status.md`, and `ai-logs/13-deployment-codex.md`. The repository files contain the public links, deployment configuration, acceptance results, and known limits. The local test JSON under `workspace/.preview/` is excluded from the commit. Antigravity owns the final commit and push.
+- Official Run 1, root `results.json`, the frozen agent, mock tools, schemas, scorer, evaluator, and grading Compose file passed the preserved source and byte checks. SHA-256 for `results.json` was `0fb6ffe46a62dc1026211bd42bf5100ca3be989724668b764805a48a7c717532`. SHA-256 for `eval/reports/official_run_01.json` was `609e527765d40d4e64dc40f47474d0689fd59242e9538bed0e67a04b25c48471`. This session ran the two hosted synthetic cases and no official or holdout evaluation. No Git staging, commit, or push was performed.

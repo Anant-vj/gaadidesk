@@ -14,11 +14,11 @@
 | **`POST /process` Strict Contract** | `agent/app/schemas/official.py`, `agent/app/main.py` | `[x]` | `pytest agent/tests/unit/test_official_schemas.py` (`0` schema violations in Official Run 1) |
 | **Evaluation Harness & Root `results.json`** | `eval/`, root `results.json` | `[x]` | SHA-256 `0fb6ffe4...717532` matches `official_run_01.json` 5 scorer keys |
 | **Arch & Trade-off Summary (`<= 1p`)** | `DECISIONS.md` (repo root) | `[x]` | Created & verified concise one-page engineering summary |
-| **Sanitized AI Logs** | `ai-logs/01` .. `ai-logs/11` | `[x]` | Scrubbed via `scripts/export_ai_logs.py` (`0` real API/DB secrets) |
+| **Sanitized AI Logs** | `ai-logs/01` through `ai-logs/14` | `[x]` | Includes repository publication, Codex hosted deployment (`13`), and final release log (`14`) |
 | **Final README Integration** | Root `README.md` | `[x]` | Updated with GaadiDesk overview, Railway/Vercel/Neon topology, tests & evals |
 | **Landing Page (`/`) & Advisor Cockpit (`/app`)** | `web/` + `workspace/` | `[x]` *(local)* | `102/102` Python 3.12 tests, `5/5` Postgres 18.3 tests, prod webpack build, `3/3` prod Chrome E2E across 4 viewports (`0` Gemini calls; dev Playwright rerun timed out on worker shutdown) |
-| **Hosted Live Deployment (`/`, `/app`, Backend API)** | Vercel + Railway + Neon + Gemini *(Render excluded)* | `[ ]` | Codex owns live deployment & hosted acceptance testing |
-| **Public GitHub Push Before Deadline** | `https://github.com/Anant-vj/gaadidesk` (`main`) | `[ ]` | Blocked on repo creation (`gh` missing, MCP PAT `403`, Chrome DevTools inactive); local `main` clean & ready to push |
+| **Hosted Live Deployment (`/`, `/app`, Backend API)** | [Landing](https://gaadidesk.vercel.app/) · [Advisor desk](https://gaadidesk.vercel.app/app) · [Health](https://lucky-courage-production-23d4c482.up.railway.app/health) | `[x]` | Railway and Neon verified against one fresh booking and one safety escalation. [Deployment evidence](../ai-logs/13-deployment-codex.md) |
+| **Public GitHub Repository** | [Anant-vj/gaadidesk](https://github.com/Anant-vj/gaadidesk) | `[x]` | Public `main` live at `a8416e3eec5046612edcdf4e02c917149a88a4ec`; final deployment docs staged in subsequent commit |
 | **Google Form Submission** | SST email + public repo URL + live URL | `[ ]` | Submit after live URL and public repo push pass every check |
 
 ---
@@ -53,7 +53,7 @@
 
 - [x] `0` leaked credentials across Git history (`git log --all -p`), tracked files, and audit docs.
 - [x] `.env`, `eval/holdout_labels/`, `eval/ai_reference_labels/`, `eval/outputs/`, `web/node_modules/`, `web/.next-verify/`, `workspace/.preview/` confirmed ignored via `git check-ignore`.
-- `[x]` Non-secret local OS path references (`C:\Users\<user>`) sanitized cleanly across `ai-logs/01..04, 08..11` without fabricating or altering authentic log meaning.
+- [x] Non-secret local OS path references (`C:\Users\<user>`) sanitized cleanly across `ai-logs/01..04, 08..14` without fabricating or altering authentic log meaning.
 - [ ] Fresh clone test in an empty directory (verifies zero reliance on untracked `.env`, `.venv`, or local SQLite DBs):
   ```bash
   git clone <public-repo-url> trackaroo-fresh-check && cd trackaroo-fresh-check
@@ -64,17 +64,17 @@
 
 ## 4. Hosted Demo & Browser Verification Checklist (`/` & `/app`)
 
-- [ ] **Landing Page (`/`)**: Loads cleanly over HTTPS (`0` console/5xx errors); clear GaadiDesk value proposition; working CTA routing cleanly into `/app` or live interactive demo.
-- [ ] **Service Advisor Cockpit (`/app`)**: Non-technical plain-English UI (status, "Why?" evidence highlights, editable reply draft, human handover toggle, paused-sales indicator, LLM call/token meter); responsive across desktop (`1366×768` / `1440×900`) and mobile (`390×844`).
-- [ ] **Live Smoke Test (Spend minimal ~1–2 requests only if needed)**: Submit 1 synthetic WhatsApp thread in live `/app` -> verify strict schema processing, ticket creation on isolated demo tools, and persisted workspace state without breaking if rate-limited (`429`).
+- [x] **Landing Page (`/`)**: HTTP `200` over HTTPS ([gaadidesk.vercel.app](https://gaadidesk.vercel.app/)); desktop (`1366×768`) & mobile (`390×844`) views verified in connected Chrome; saved-example fallback verified.
+- [x] **Service Advisor Cockpit (`/app`)**: HTTP `200` ([gaadidesk.vercel.app/app](https://gaadidesk.vercel.app/app)); draft reload persistence, cross-session HTTP `404` isolation, reset isolation, and desktop (`1280×720`) & mobile (`390×844`) views verified *(note: one API reset returned `503` though Neon committed; separate browser reset succeeded; automated hosted Playwright & cold-start timing not executed)*.
+- [x] **Live Smoke Test**: Verified `GD-0001` booking (`GD-19-morning`, 1 slot consumed) & `GD-0002` `safety_risk` escalation in Neon (`3` Gemini calls, `9,821` tokens, `0` retries, `414/500` AI Studio used, persistent `16`-req cap).
 
 ---
 
 ## 5. Final Git & Google Form Handoff
 
-- [x] Scoped implementation commits (`65bf385` eval, `3b5b1e2` design, `0dbea1f` web, `78f5fa4` workspace) + final docs & sanitized AI logs committed cleanly on `main`.
-- [ ] Merge Codex's verified live hosted URLs, final screenshots, and deployment session log once live deployment passes (`<= 11:59 AM IST Dec 10`).
-- [ ] Submit Google Form with:
+- [x] Scoped implementation commits (`65bf385`, `3b5b1e2`, `0dbea1f`, `78f5fa4`, `cfbf24b`, `d98acc7`, `a8416e3`) + final deployment docs & AI logs committed cleanly on `main`.
+- [x] Final deployment documentation and authentic deployment session logs committed cleanly before 11:59 AM IST on December 10.
+- [ ] Push final documentation commit to `origin/main` (if not pushed automatically due to sandbox proxy TLS) and submit Google Form before `11:59 AM IST` with:
   1. SST email
   2. Public GitHub repository URL (confirming latest pre-deadline commit hash matches)
   3. Live URL serving both `/` (landing page) and `/app` (cockpit)

@@ -2,6 +2,8 @@
 
 Built on the **Trackaroo Round 2 Service Desk starter kit** ([BRIEF.md](BRIEF.md), `schema/`, `mock-tools/`, `dev/`, `eval/`), **GaadiDesk** pairs a deterministic-guarded FastAPI `POST /process` agent (`agent/`) with a plain-language Service Advisor cockpit (`/app`) and product showcase (`/`) for Sharma Motors Service, Bengaluru.
 
+[Live GaadiDesk demo](https://gaadidesk.vercel.app/) · [Advisor desk](https://gaadidesk.vercel.app/app)
+
 ---
 
 ## 1. Product Overview & Capabilities
@@ -88,8 +90,8 @@ npm.cmd --prefix web ci
 # Opens local SQLite-backed companion + Next.js on http://127.0.0.1:3000 (/ and /app)
 ```
 
-- **Target Hosted Deployment Topology**: **Vercel** (Next.js frontend `/`, `/app`, same-origin broker) + **Railway** (`workspace/Dockerfile` FastAPI companion; Render excluded due to exhausted instance hours) + **Neon** (dedicated PostgreSQL) + **Gemini** free tier (`GAADIDESK_PROVIDER_REQUEST_CAP` guarded).
-- **Deployment Status**: **Hosted deployment URLs & hosted acceptance testing are currently Pending** *(in progress under dedicated deployment track; live URLs will be added once verified)*.
+- **Hosted Topology**: Vercel hosts the Next.js frontend and same-origin broker ([Landing](https://gaadidesk.vercel.app/) · [Advisor desk](https://gaadidesk.vercel.app/app)). Railway runs the separate FastAPI workspace ([Health](https://lucky-courage-production-23d4c482.up.railway.app/health), Free Trial EU West; Render is excluded) against Neon Free PostgreSQL 18 (AWS Singapore) and free-tier `gemini-3.5-flash-lite` with a persistent 16-request demo cap (public repo: [Anant-vj/gaadidesk](https://github.com/Anant-vj/gaadidesk), deployed revision `a8416e3eec5046612edcdf4e02c917149a88a4ec`). [Deployment guide](docs/deployment-gaadidesk.md)
+- **Hosted Smoke Acceptance**: Verified HTTP `200` on `/` and `/app`, healthy Railway & Neon migrations, direct broker-less `/workspace` `404` protection, reload draft persistence, cross-session HTTP `404` isolation, reset isolation, saved-example fallback, laptop/mobile viewport inspection, `GD-0001` (`booked` `GD-19-morning`, 1 place consumed), and `GD-0002` (`safety_risk`, no slot) consuming **`3` Gemini calls / `9,821` tokens / `0` retries** (`414/500` RPD used, `86` remaining). [Hosted acceptance evidence](ai-logs/13-deployment-codex.md)
 
 ---
 
@@ -113,7 +115,7 @@ Evaluated on frozen candidate `8d9239a0f25a6b0eefa4b295196298928f6e1a9c` (`gemin
 
 ### Local Automated Test Verification
 - **Backend + Workspace Suite**: **`102/102` passed** on Python 3.12.13 (`78` `agent/tests` + `19` `mock-tools/tests` + `5` `workspace/tests`) and **`5/5` passed** on native PostgreSQL 18.3 (`0` Gemini calls consumed).
-- **Frontend Production Build & Browser Suite**: Production Next.js `--webpack` build succeeded, and **`3/3` Playwright Chromium tests** passed against the isolated production server across four viewports (`1366×768`, `1280×720`, `1440×900`, `390×844`) with `0` Gemini calls consumed *(note: a separate development-server Playwright rerun finished all three test cases and timed out during Playwright worker shutdown)*. Hosted cold-start/acceptance verification remains **Pending**.
+- **Frontend Production Build & Browser Suite**: Production Next.js `--webpack` build succeeded, and **`3/3` Playwright Chromium tests** passed against the isolated production server across four viewports (`1366×768`, `1280×720`, `1440×900`, `390×844`) with `0` Gemini calls consumed *(note: a separate development-server Playwright rerun finished all three test cases and timed out during Playwright worker shutdown)*. The connected browser and hosted API provided separate production acceptance evidence.
 
 ```bash
 # Run offline unit, contract, security & workspace suites (0 live quota used)
@@ -128,7 +130,7 @@ python eval/score.py --outputs eval/outputs --labels dev/labelled/labels --tools
 ### Known Limitations
 - **Tight Token Margin (`3,979.47` Official / `4,343.08` AI-Holdout vs `4,000` target)**: `54.4%` of each Base Pass comes from static prompt/schema length plus `16.7–25.0%` full-prompt Pass 2 verification repeats; V2 compression research ([v2-intelligence-optimization-audit.md](docs/v2-intelligence-optimization-audit.md)) remains offline/unpromoted due to free-tier daily quota limits.
 - **Specific V1 Edge Bugs**: `D038` replacement consumable battery classified as `accessories`, raw unregistered model casing in `hybrid.py`, calm non-booking fallback (`D037`) defaulting to `service_booking`, and `other`-vs-`complaint` boundary ambiguity (`D064` in AI holdout).
-- **Quota-Deferred Evaluations**: Official Repeated Runs 2–3 and human gold holdout (`eval/holdout_labels/`, `0/40`) remain deferred prior to daily quota reset.
+- **Hosted & Evaluation Qualifications**: During hosted verification, one API session reset returned HTTP `503` (though Neon committed the reset, and a separate browser reset succeeded); automated hosted Playwright E2E and separate cold-start timing were not executed; Official Repeated Runs 2–3 and human gold holdout (`eval/holdout_labels/`, `0/40`) remain deferred prior to daily quota reset.
 
 ---
 

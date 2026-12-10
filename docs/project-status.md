@@ -2,7 +2,7 @@
 
 > Single factual status ledger. Experiments or code tasks are marked complete **only** after execution and verification.
 
-- **Current phase**: GaadiDesk Milestones 5B and 5C implemented and verified locally. Independent holdout is waiting for human annotation. Hosted acceptance remains pending.
+- **Current phase**: GaadiDesk Milestones 5B and 5C are deployed on Vercel, Railway, and Neon. The independent holdout awaits human annotation. Official Run 1 remains the submission run.
 - **Frozen Grading Configuration**: `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-3.5-flash-lite`, `LLM_STRONG_MODEL=""` (intra-provider default), `ENABLE_SECONDARY_VERIFICATION=true`, `MOCK_TOOLS_URL=http://mock-tools:8081`.
 
 ## 1. Completed & Verified Work
@@ -31,8 +31,8 @@
 
 1. **Gemini quota for the evaluation project**: The last verified AI Studio limits were `15 RPM / 250,000 input TPM / 500 RPD` for `gemini-3.5-flash-lite`. The supplemental run's updated estimate is recorded in section 6. A fresh dashboard count is required before inference. The grader's quota remains unknown.
 2. **Untested Cross-Tier Groq Ablation (`gpt-oss-20b` + `strong=120b`)**: Blocked by `openai/gpt-oss-120b` reaching Groq's `200K TPD` daily cap (which independently disqualifies Groq from ~200 hidden threads).
-3. **Hosted runtime**: Local SQLite and PostgreSQL 18.3 verification passed. The separate reviewer companion container and hosted cold-start behavior remain to be checked during deployment acceptance.
-4. **Remaining milestones**: Human annotation and the frozen 40-thread evaluation, platform verification for the local `/` and `/app` builds, then hosted acceptance and submission documentation. Official Run 1 remains the designated submission run. A second official run is on hold.
+3. **Hosted runtime**: Railway built the reviewer container and serves the production health endpoint. A separate hosted cold-start timing measurement remains pending.
+4. **Remaining evaluation**: Human annotation and the frozen independent 40-thread evaluation. Official Run 1 remains the designated submission run. A second official run is on hold.
 
 ## 3. Milestone 4 transition
 
@@ -125,3 +125,9 @@ Antigravity finished `holdout_ai_ref_01` at `62af3cf` using the frozen candidate
 The supplemental report records 40/40 authoritative committed tickets and 7/7 positive sales outputs with verbatim customer evidence. It reports zero duplicate or missing tickets, schema failures, forbidden bookings or execution-state mismatches. All seven transient HTTP 503s recovered, with 50 HTTP 200 responses, zero HTTP 429s and zero attempts without a response. The frozen ticket accounting recorded 156,878 prompt tokens and 16,845 completion tokens, totalling 173,723. The attempt accounting includes retries and ten successful secondary-verification calls.
 
 After the 57 observed Gemini attempts, a refreshed AI Studio dashboard on December 10 IST showed **411/500 used** for Gemini 3.5 Flash Lite, with **13/15** peak RPM and **34.91K/250K** peak input TPM. That leaves **89 requests**, of which **30 are reserved** for deployment verification and **59** are available before that reserve. Recheck the dashboard immediately before any live inference. Human label progress is still `0/40`, so the sealed human evaluation and its generalization results remain pending. No new official evaluation was started, and the frozen grading tree and Official Run 1 hashes match the originals.
+
+## 7. Hosted deployment verification
+
+The December 10 production deployment ran from public `main` at `a8416e3eec5046612edcdf4e02c917149a88a4ec`. The Railway reviewer service uses one trial replica and a dedicated Neon Free PostgreSQL database. Production enabled the frozen Gemini model with a persistent 16-request app cap. Both public Vercel routes returned HTTP 200, Railway health passed, and a direct workspace call without the broker returned HTTP 404. [Landing](https://gaadidesk.vercel.app/) · [Advisor desk](https://gaadidesk.vercel.app/app) · [Workspace health](https://lucky-courage-production-23d4c482.up.railway.app/health)
+
+Two fresh synthetic cases produced one booked ticket with exactly one slot reserved and one safety escalation with an open ticket and no reservation. Neon independently confirmed both records. The cases consumed three Gemini requests and 9,821 reported tokens with zero retries. The refreshed AI Studio dashboard showed **414/500 used and 86 remaining** for `gemini-3.5-flash-lite`. Hosted draft persistence, cross-session denial, isolated reset, and saved-example fallback were verified. One broker reset request returned HTTP 503. Neon confirmed that the reset committed, and the separate browser reset succeeded. These checks are hosted smoke tests. The evaluation results remain in sections 3 and 6. [Deployment guide](deployment-gaadidesk.md) · [Deployment session log](../ai-logs/13-deployment-codex.md)
