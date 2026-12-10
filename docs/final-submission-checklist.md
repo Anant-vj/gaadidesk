@@ -15,10 +15,10 @@
 | **Evaluation Harness & Root `results.json`** | `eval/`, root `results.json` | `[x]` | SHA-256 `0fb6ffe4...717532` matches `official_run_01.json` 5 scorer keys |
 | **Arch & Trade-off Summary (`<= 1p`)** | `DECISIONS.md` (repo root) | `[x]` | Created & verified concise one-page engineering summary |
 | **Sanitized AI Logs** | `ai-logs/01` .. `ai-logs/11` | `[x]` | Scrubbed via `scripts/export_ai_logs.py` (`0` real API/DB secrets) |
-| **Final README Integration** | `README.md` (drafted in `docs/final-readme-draft.md`) | `[ ]` | Merge approved sections from `docs/final-readme-draft.md` into `README.md` cleanly |
-| **Landing Page (`/`) & Advisor Cockpit (`/app`)** | `web/` + `workspace/` | `[~]` | Codex local webpack build + 3 Playwright E2E + 5 workspace tests ran locally; uncommitted locally |
-| **Hosted Live Deployment (`/`, `/app`, API)** | Vercel + Render + Neon (`docs/deployment-gaadidesk.md`) | `[ ]` | Deploy live services & run smoke checks below |
-| **Public GitHub Push Before Deadline** | Public GitHub repository (`main`) | `[ ]` | Stage scoped deliverables cleanly, push, and test fresh anonymous clone |
+| **Final README Integration** | Root `README.md` | `[x]` | Updated with GaadiDesk overview, Railway/Vercel/Neon topology, tests & evals |
+| **Landing Page (`/`) & Advisor Cockpit (`/app`)** | `web/` + `workspace/` | `[x]` *(local)* | `102/102` Python 3.12 tests, `5/5` Postgres 18.3 tests, prod webpack build, `3/3` prod Chrome E2E across 4 viewports (`0` Gemini calls; dev Playwright rerun timed out on worker shutdown) |
+| **Hosted Live Deployment (`/`, `/app`, Backend API)** | Vercel + Railway + Neon + Gemini *(Render excluded)* | `[ ]` | Codex owns live deployment & hosted acceptance testing |
+| **Public GitHub Push Before Deadline** | `https://github.com/Anant-vj/gaadidesk` (`main`) | `[x]` | Pushed cleanly & verified unauthenticated clone/API access |
 | **Google Form Submission** | SST email + public repo URL + live URL | `[ ]` | Submit after live URL and public repo push pass every check |
 
 ---
@@ -53,7 +53,7 @@
 
 - [x] `0` leaked credentials across Git history (`git log --all -p`), tracked files, and audit docs.
 - [x] `.env`, `eval/holdout_labels/`, `eval/ai_reference_labels/`, `eval/outputs/`, `web/node_modules/`, `web/.next-verify/`, `workspace/.preview/` confirmed ignored via `git check-ignore`.
-- [ ] Review optional non-secret path cleanup (`C:\Users\anant` references inside `ai-logs/01..04, 08..11`) before making repo public, without altering historical meaning.
+- `[x]` Non-secret local OS path references (`C:\Users\<user>`) sanitized cleanly across `ai-logs/01..04, 08..11` without fabricating or altering authentic log meaning.
 - [ ] Fresh clone test in an empty directory (verifies zero reliance on untracked `.env`, `.venv`, or local SQLite DBs):
   ```bash
   git clone <public-repo-url> trackaroo-fresh-check && cd trackaroo-fresh-check
@@ -72,8 +72,8 @@
 
 ## 5. Final Git & Google Form Handoff
 
-- [ ] Commit final scoped documentation + Codex `web/` + `workspace/` + `results.json` changes **before submission deadline** (`git add` scoped paths only — never commit `.env` or `eval/ai_reference_labels/`).
-- [ ] Confirm GitHub repository visibility is **Public** (verify incognito/unauthenticated clone works).
+- [x] Scoped implementation commits (`65bf385` eval, `3b5b1e2` design, `0dbea1f` web, `78f5fa4` workspace) + final docs & sanitized AI logs committed cleanly on `main`.
+- [ ] Merge Codex's verified live hosted URLs, final screenshots, and deployment session log once live deployment passes (`<= 11:59 AM IST Dec 10`).
 - [ ] Submit Google Form with:
   1. SST email
   2. Public GitHub repository URL (confirming latest pre-deadline commit hash matches)

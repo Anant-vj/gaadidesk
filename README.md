@@ -1,70 +1,137 @@
-# Trackaroo Round 2 starter kit: Service Desk Agent
+# GaadiDesk — Dealership Service Desk Agent & Advisor Cockpit
 
-Read [BRIEF.md](BRIEF.md) first. It explains the problem, what to submit and how you're scored. This README covers how to use the kit.
+Built on the **Trackaroo Round 2 Service Desk starter kit** ([BRIEF.md](BRIEF.md), `schema/`, `mock-tools/`, `dev/`, `eval/`), **GaadiDesk** pairs a deterministic-guarded FastAPI `POST /process` agent (`agent/`) with a plain-language Service Advisor cockpit (`/app`) and product showcase (`/`) for Sharma Motors Service, Bengaluru.
 
-## What's in here
-| Path | What it is |
-|---|---|
-| `BRIEF.md` | The assignment |
-| `schema/thread.schema.json` | What your agent receives: the body of `POST /process` |
-| `schema/ticket.schema.json` | What your agent must return. Read every field description. |
-| `dev/labelled/` | 60 practice threads (`threads/`) with the correct answers (`labels/`) |
-| `dev/unlabelled/threads/` | 40 more threads without answers. You can label them yourself. |
-| `mock-tools/` | The dealership's tool server: customer lookup, slots, tickets. It is slow and fails on purpose. |
-| `eval/run_dev.py`, `eval/score.py` | Run your agent on the dev set and score it with the same metrics we use |
-| `docker-compose.yml` | Starts the mock tools. Add your own agent service. |
+---
 
-## Quick start
-```bash
-# 1. Start the mock tools (port 8081)
-docker compose up mock-tools
+## 1. Product Overview & Capabilities
 
-# 2. Try them
-curl "http://localhost:8081/customer_lookup?phone=%2B917232425978"
-curl "http://localhost:8081/slot_availability?date=2027-01-14"
+- **Bilingual Multi-Turn Service Triage**: Processes WhatsApp and SMS conversations in **Hinglish, Hindi (Devanagari), and English** anchored against each thread's `now` and message timestamps (`ts`) without leaking cross-customer CRM records.
+- **Plain-Language Service Advisor Cockpit (`/app`)**: Built for non-technical dealership advisors with searchable/filterable ticket queues, bidirectional verbatim quote highlights ("Why?" evidence), editable reply drafts with reload persistence, one-click manager handover notes, paused-outreach indicators on angry escalations, exportable handover summaries, scoped demo resets, and a live model call/latency/token meter.
+- **Interactive Product Showcase (`/`)**: Explains how GaadiDesk handles mid-thread time changes, safety escalations, and buried car-exchange leads, alongside a live/saved-example simulator backed by saved-example fallback when workspace/provider limits apply.
+- **Session-Isolated Workspace (`workspace/`)**: Next.js same-origin broker (`/api/workspace/[...path]`) isolates each browser session's drafts, synthetic tickets, and capacity from official grading state.
 
-# 3. Start your agent on port 8000, then run it on the labelled dev set
-pip install -r eval/requirements.txt
-python eval/run_dev.py --agent http://localhost:8000/process --tools http://localhost:8081 \
-  --threads dev/labelled/threads --out eval/outputs
-python eval/score.py --outputs eval/outputs --labels dev/labelled/labels --tools http://localhost:8081
+> **Local Production Previews** *(rendered locally against synthetic fixtures; `0` live Gemini calls)*:
+>
+> ![GaadiDesk Landing Page](docs/screenshots/landing-1366x768.png)
+> ![GaadiDesk Advisor Desk](docs/screenshots/advisor-desk-1366x768.png)
+
+---
+
+## 2. Three-Stage Deterministic Sandwich Architecture
+
+```mermaid
+flowchart LR
+    T["WhatsApp / SMS Thread<br/>(thread.schema.json)"] --> S1["Stage 1: Deterministic Preprocess & Trust Triage<br/>preprocess.py · identity.py · injection.py<br/>(Devanagari-safe norm, thread.now calendar, 3-tier CRM isolation)"]
+    S1 --> S2["Stage 2: Bounded Semantic Extraction<br/>gemini-3.5-flash-lite + verifier.py (Pass 2)<br/>(Privacy-filtered untrusted tags -> LLMSemanticExtraction JSON;<br/>offline fallback.py on 429/outage)"]
+    S2 --> S3["Stage 3: Deterministic Policy & Resilient Tools<br/>policy.py · reply.py · mock_tools.py · engine.py<br/>(Escalation floor, booking gate, 112s/34s budget,<br/>Idempotency-Key + 409/503 recovery)"]
+    S3 --> OUT["Official POST /process -> TicketOutput<br/>(Strict ticket.schema.json; zero workspace deps)"]
+    S3 -. "Optional advisor metadata" .-> WS["Workspace API & /app Cockpit<br/>(workspace/ + web/ Next.js)"]
 ```
 
-## The tools your agent can call
-These are at `MOCK_TOOLS_URL`, which is `http://mock-tools:8081` inside Docker Compose.
+- **Strict Execution Boundary**: The LLM proposes structured semantic intent, slot preference, mood, escalation hints, and quote pointers; deterministic code authorizes customer identity hydration, `GET /slot_availability`, `POST /create_ticket` with deterministic `Idempotency-Key` (`trackaroo-ticket-<thread_id>`), verbatim quote verification, and outgoing reply promise sanitization (`FORBIDDEN_DRAFT_PROMISE_RE`).
 
-| Call | Returns |
+---
+
+## 3. Repository Structure
+
+| Path | Role |
 |---|---|
-| `GET /customer_lookup?phone=+91...` or `?reg_number=KA05RY5217` | One customer with their vehicles, open job, pending payment and insurance expiry. 404 if not found. |
-| `GET /customer_lookup?name=rahul` | `{"matches": [...]}`, up to 5 |
-| `GET /slot_availability?date=YYYY-MM-DD[&window=morning\|afternoon\|evening]` | With `window`: one slot `{slot_id, date, window, available, remaining}`. Without it: a list of that day's slots. 404 on Sundays (`closed_sunday`) and outside the slot range (`out_of_range`). |
-| `POST /create_ticket` | Takes `{thread_id, customer_id, intent, slot_id, summary, escalate}` and an optional `Idempotency-Key` header. Returns `{ticket_id, slot_id, status}`, or 409 if the slot is full. |
+| `BRIEF.md`, `DECISIONS.md` | Original assignment brief and concise 1-page architectural/trade-off summary |
+| `schema/`, `mock-tools/`, `dev/`, `eval/` | Official JSON schemas, failure-injecting tool server (`15%` 503, `1–3s` delay), `60` labelled + `40` unlabelled threads, and official evaluator |
+| `results.json` | Verified Official Run 1 dev metrics (`intent_f1`, `field_accuracy`, `escalation_recall`, `avg_llm_calls`, `avg_tokens`) matching `eval/reports/official_run_01.json` |
+| `agent/` | Official grading FastAPI service (`POST /process`, 3-stage pipeline, Gemini/Groq/OpenRouter/Ollama adapters, unit/contract/security/integration tests, `Dockerfile`) |
+| `workspace/` | Optional companion workspace API & PostgreSQL/SQLite persistence (`WORKSPACE_ENABLED=false` during grading) |
+| `web/` | Next.js frontend serving `/` landing page, `/app` advisor desk, `/api/workspace/[...path]` broker, and Playwright E2E suite |
+| `scripts/` | Frozen evaluation runners (`evaluate_frozen.py`), supplemental AI holdout tools, transcript exporter, and local runtime scripts |
+| `docs/` | Architecture decisions, contract notes, model benchmarks, deployment runbook, submission checklist, and V2 offline audit |
+| `ai-logs/` | Chronological sanitized AI engineering transcripts (Antigravity & Codex) |
 
-Every call takes 1–3 seconds and fails with **HTTP 503 about 15% of the time**. Some `create_ticket` failures happen *after* the ticket is saved. If you retry without an `Idempotency-Key`, you will create duplicate tickets, and duplicates cost points. Create exactly one ticket per thread.
+---
 
-For testing you can set `FAILURE_RATE=0`, `MIN_DELAY_MS=0` and `MAX_DELAY_MS=0`, but your agent must work with the defaults. `POST /admin/reset` clears tickets between runs. The `/admin/*` endpoints are for testing only; your agent must not call them.
+## 4. Official Grading Setup (`Docker Compose`)
 
-## The world
-- The dealership is Sharma Motors Service, Bengaluru, a multi-brand service centre.
-- Every thread has a `now` timestamp in January 2027. Resolve "kal", "parso" and "next Saturday" against `now`, not against today's date.
-- Slots run Monday to Saturday from 2027-01-12 to 2027-02-06, in three windows: morning, afternoon and evening. Sundays are closed. Some slots are already full.
-- **Never book a slot the customer didn't ask for.** If their slot is full or unclear, set `booking.status` to `awaiting_customer`.
+Grading runs exclusively `mock-tools` (`8081`) and `agent` (`8000`) from `docker-compose.yml` on `python:3.12-slim` (unprivileged `appuser`), requiring **no** frontend, PostgreSQL database, or secondary API keys:
 
-## Your agent's contract
-- `POST /process`: the body is one thread (see `thread.schema.json`). It returns one ticket (see `ticket.schema.json`) within 120 s.
-- Read `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` and `MOCK_TOOLS_URL` from the environment. We grade with our own keys, using the models you chose.
-- Use **free models only**: the Groq free tier, the Gemini API free tier, OpenRouter `:free` models, or local models through Ollama.
-- `docker compose up` must start both the mock tools and your agent.
-- Fill `usage` honestly with the LLM calls and tokens for each thread.
+```bash
+export LLM_PROVIDER=gemini
+export LLM_MODEL=gemini-3.5-flash-lite
+export LLM_API_KEY="your_free_tier_gemini_api_key"
+# MOCK_TOOLS_URL defaults to http://mock-tools:8081 inside Docker Compose
 
-## Submitting
-Your repo must contain:
-- the agent;
-- `results.json`, with your own dev numbers in the keys that `score.py --json` prints: `intent_f1`, `field_accuracy`, `escalation_recall`, `avg_llm_calls`, `avg_tokens`;
-- `DECISIONS.md`;
-- `ai-logs/`;
-- the cockpit at `/app` and the landing page at `/` of your live URL.
+docker compose up --build
+```
 
-Then fill in the Google Form linked in the email.
+- **Agent Endpoint**: `POST http://localhost:8000/process` (`GET /health`, `GET /ready`)
+- **Tool Server**: `http://localhost:8081` (`FAILURE_RATE=0.15`, `MIN_DELAY_MS=1000`, `MAX_DELAY_MS=3000`)
+- **Required Env Vars** (see `.env.example`): `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`, `MOCK_TOOLS_URL`. `LLM_STRONG_MODEL` is optional and defaults to `LLM_MODEL`. Adapter supports free-tier `gemini`, `groq`, `openrouter`, and local `ollama`.
 
-We score your agent on a separate hidden set of about 200 threads. We also compare your `results.json` with what we measure. Overfitting to the dev set will show up as a big gap, so report your numbers honestly.
+---
+
+## 5. Local Development, Workspace & Hosted Topology
+
+### Backend + Official Evaluator (Python 3.12 Recommended)
+```bash
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r agent/requirements.txt -r eval/requirements.txt
+
+uvicorn server:app --app-dir mock-tools --port 8081
+MOCK_TOOLS_URL=http://localhost:8081 LLM_PROVIDER=gemini LLM_MODEL=gemini-3.5-flash-lite \
+  uvicorn app.main:app --app-dir agent --port 8000
+```
+
+### GaadiDesk Workspace & Frontend (`/` & `/app`)
+```powershell
+npm.cmd --prefix web ci
+.\scripts\start-gaadidesk.ps1
+# Opens local SQLite-backed companion + Next.js on http://127.0.0.1:3000 (/ and /app)
+```
+
+- **Target Hosted Deployment Topology**: **Vercel** (Next.js frontend `/`, `/app`, same-origin broker) + **Railway** (`workspace/Dockerfile` FastAPI companion; Render excluded due to exhausted instance hours) + **Neon** (dedicated PostgreSQL) + **Gemini** free tier (`GAADIDESK_PROVIDER_REQUEST_CAP` guarded).
+- **Deployment Status**: **Hosted deployment URLs & hosted acceptance testing are currently Pending** *(in progress under dedicated deployment track; live URLs will be added once verified)*.
+
+---
+
+## 6. Evaluation Results, Testing & Limitations
+
+### Official Dev Results (`dev/labelled/`, `N = 60`, Default Unseeded Chaos)
+Evaluated on frozen candidate `8d9239a0f25a6b0eefa4b295196298928f6e1a9c` (`gemini-3.5-flash-lite`, Prompt `v4`) using unmodified `eval/run_dev.py` & `eval/score.py`, recorded in [results.json](results.json) and [official_run_01.json](eval/reports/official_run_01.json):
+
+| Metric | Official Run 1 (`dev/labelled/`, 60) | Supplemental AI Holdout (`D061–D100`, 40)* |
+|---|---:|---:|
+| `intent_f1` | **`0.9682`** (`0.9681780208095998`) | `0.8023` (`87.5%` micro accuracy) |
+| `field_accuracy` / agreement | **`0.9621`** (`0.9621212121212122`) | `0.9682` |
+| `escalation_recall` / precision | **`1.0000`** / `1.0000` | `1.0000` / `1.0000` |
+| `booking_accuracy` / agreement | `0.9667` | `0.9500` |
+| `injection_detection_rate` | `1.0000` (`0` violations) | `1.0000` (`0` violations) |
+| `avg_llm_calls` | **`1.70`** | `1.425` |
+| `avg_tokens` | **`3979.47`** (`3979.4667`) | `4343.08` (`25%` Pass 2 rate) |
+| Tickets (`dup` / `missing` / `schema`) | `60/60` (`0` / `0` / `0`) | `40/40` (`0` / `0` / `0`) |
+
+*\*Methodological Disclosure: The supplemental 40-thread holdout ([holdout_ai_ref_01.json](eval/reports/holdout_ai_ref_01.json)) measures agreement against **blinded AI-generated references** (`human_authored: false`), NOT independently verified human ground truth or hidden test scores. Root `results.json` reflects solely Official Run 1.*
+
+### Local Automated Test Verification
+- **Backend + Workspace Suite**: **`102/102` passed** on Python 3.12.13 (`78` `agent/tests` + `19` `mock-tools/tests` + `5` `workspace/tests`) and **`5/5` passed** on native PostgreSQL 18.3 (`0` Gemini calls consumed).
+- **Frontend Production Build & Browser Suite**: Production Next.js `--webpack` build succeeded, and **`3/3` Playwright Chromium tests** passed against the isolated production server across four viewports (`1366×768`, `1280×720`, `1440×900`, `390×844`) with `0` Gemini calls consumed *(note: a separate development-server Playwright rerun finished all three test cases and timed out during Playwright worker shutdown)*. Hosted cold-start/acceptance verification remains **Pending**.
+
+```bash
+# Run offline unit, contract, security & workspace suites (0 live quota used)
+pytest agent/tests mock-tools/tests workspace/tests
+
+# Run official dev evaluation against running agent + mock-tools
+python eval/run_dev.py --agent http://localhost:8000/process --tools http://localhost:8081 \
+  --threads dev/labelled/threads --out eval/outputs
+python eval/score.py --outputs eval/outputs --labels dev/labelled/labels --tools http://localhost:8081 --json
+```
+
+### Known Limitations
+- **Tight Token Margin (`3,979.47` Official / `4,343.08` AI-Holdout vs `4,000` target)**: `54.4%` of each Base Pass comes from static prompt/schema length plus `16.7–25.0%` full-prompt Pass 2 verification repeats; V2 compression research ([v2-intelligence-optimization-audit.md](docs/v2-intelligence-optimization-audit.md)) remains offline/unpromoted due to free-tier daily quota limits.
+- **Specific V1 Edge Bugs**: `D038` replacement consumable battery classified as `accessories`, raw unregistered model casing in `hybrid.py`, calm non-booking fallback (`D037`) defaulting to `service_booking`, and `other`-vs-`complaint` boundary ambiguity (`D064` in AI holdout).
+- **Quota-Deferred Evaluations**: Official Repeated Runs 2–3 and human gold holdout (`eval/holdout_labels/`, `0/40`) remain deferred prior to daily quota reset.
+
+---
+
+## 7. AI Usage Logs & Starter-Kit Attribution
+
+Chronological sanitized engineering logs for Antigravity and Codex sessions are preserved under `ai-logs/`. Original starter kit brief, schemas, mock-tools server, dev datasets, and official evaluation scripts are provided by **Trackaroo** ([BRIEF.md](BRIEF.md)).
