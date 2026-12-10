@@ -1,0 +1,17 @@
+**
+!agent/
+!agent/app/
+!agent/app/**
+!agent/requirements.txt
+!agent/alembic.ini
+!agent/alembic/
+!agent/alembic/**
+!workspace/
+!workspace/*.py
+!workspace/Dockerfile
+!web/
+!web/src/
+!web/src/lib/
+!web/src/lib/catalog.json
+**/__pycache__/
+**/*.pyc
